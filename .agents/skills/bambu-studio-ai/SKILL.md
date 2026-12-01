@@ -39,7 +39,7 @@ Inspects an `.stl` or `.3mf` mesh against the **Bambu Lab P2S** profile:
 * Bounding box vs. P2S `256 × 256 × 256 mm` volume.
 * Watertight / Manifold verification.
 * `Z = 0` bed adhesion contact footprint check.
-* **Support-Free Overhang Audit:** Calculates the percentage and area of downward-facing triangles exceeding `45°` from vertical (excluding the `Z = 0` build plate base) and flags any region that would require supports in Bambu Studio.
+* **Support-Free Overhang & Single-Solid Audit (`analyze.py`):** Calculates both the connected-component count (`connected_components == 1` — catching any detached/floating islands like floating leaves or bridged clips!) and the percentage/area of downward-facing triangles exceeding `45°` and `60°` from vertical (`severe_overhang_60_area < 60 mm²`). **NEVER bypass `analyze.py` `overall_pass` on main body plates!**
 * Saves a JSON/Markdown printability report in `models/<model-name>/previews/analysis_report.md`.
 
 ```powershell
@@ -102,6 +102,11 @@ Whenever packing multiple trays/modules and multi-color AMS sub-parts into a sin
    * Verify `curr_bed_type` has non-zero bed temperature for every filament slot (e.g., `"Textured PEI Plate"` for PETG/PLA/ASA — never `"Cool Plate"` with PETG HF, which fails slicing with `Filaments are not compatible with the plate type`).
    * On large parts (`>= 235 mm` on a `256 mm` bed), explicitly set `brim_type = "no_brim"`, `brim_width = "0"`, and `skirt_loops = "0"` so G-code never exceeds `[0, 256]`.
    * On **multi-color plates**, keep `enable_prime_tower = "1"`, shift large multi-color objects to open a `>= 55 mm` collision-free strip (e.g., `Y = 100 mm` for a `190 mm` deep model), and position `wipe_tower_x/y` cleanly inside that open strip (e.g., `(185, 205)` with `prime_tower_width = "35"`) so strict cloud/local slicers never report prime-tower collisions.
+13. **Mandatory Zero-Support & Zero-Floating-Island G-Code Gate (No Bypasses Allowed):**
+   * **Never bypass `analyze.py` `overall_pass` on Plate 1 / hero bodies** by silently turning on `enable_support = 1` instead of fixing the geometry.
+   * Every exported part must verify **`connected_components == 1`** (zero floating or detached sub-meshes), **`is_watertight_manifold == True`**, and **`overhang_gt_60deg_area_mm2 < 60.0`** (`< 25.0 mm²` strict target for sculpted parts).
+   * During live `bambu-studio.exe --slice` verification, assert **`0` `;TYPE:Support` lines** in the generated `.gcode` and **`0` `"floating"` / `"unsupported overhang"` warnings** in Bambu Studio CLI output across every plate whenever the design is required to be support-free.
+   * For hollow watertight vessels with angled side-wall bores (watering cans, tanks, planters), also verify `volume(solid_floor_disk - vessel_body) == 0.000000 mm³` and inspect a top-down interior + bottom-face render to confirm zero floor gouging or puncture.
 
 ---
 

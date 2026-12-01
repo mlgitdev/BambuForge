@@ -19,6 +19,7 @@
 | **Kingroon Silk PLA** | High-Luster Modified Silk PLA | `195 – 230 °C` | `40–45 °C / 4–6 h` | **`210 °C` / `60 °C`** | **`215 – 222 °C` / `55 °C`** | **`0.97`** | **`11.0 mm³/s`** | **`35 – 50 mm/s`** *(Strict)* | Metallic sheen figurines, cosmetic accents |
 | **Frucindra PETG** *(Black, 1 kg)* | Standard / Neat PETG (`1.75 ± 0.02 mm`) | `220 – 250 °C` / Bed `60 – 100 °C` | **`50–60 °C / 4–6 h`** *(Manual spec)* | **`235 °C` / `80 °C`** | **`242 °C` / `75 °C`** | **`0.95`** | **`13.0 mm³/s`** | `45 – 80 mm/s` | Watertight planters, drip saucers, protective cases, brackets |
 | **Vertexfil PETG Basic** *(Black, 1 kg)* | High-Flow PETG (`1.75 ± 0.02 mm`, ≤200 mm/s*) | `245 – 255 °C` / Bed `75 – 85 °C` | **`55–65 °C / 4–6 h`** *(`8–12 h` wet)* | **`245 °C` / `80 °C`** | **`250 °C` / `80 °C`** | **`0.95`** | **`16.0 mm³/s`** | `55 – 95 mm/s` | Fast mechanical housings, latches, sturdy outdoor cages |
+| **Kingroon TPU 95A** *(SKU `C0468`)* | Flexible Elastomer TPU (`95A`, `1.75 ± 0.02 mm`, **Direct / External Spool ONLY**) | `200 – 230 °C` / Bed `50 – 70 °C` *(use `35 °C` + Glue Stick on PEI)* | **`65–70 °C / 6–8 h`** *(refresh `55–60 °C / 4–6 h`)* | **`222 °C` / `35 °C`** | **`225 °C` / `35 °C`** | **`1.00`** | **`3.6 mm³/s`** | **`25 – 35 mm/s`** *(Strict)* | Gaskets, bumpers, phone cases, vibration feet *(see [`TPU_P2S_VISUAL_GUIDE.md`](TPU_P2S_VISUAL_GUIDE.md))* |
 | **Bambu PETG HF** | High-Flow Polyethylene Terephthalate | `230 – 260 °C` | `65 °C / 8–12 h` | **`250 °C` / `70 °C`** | **`255 °C` / `70 °C`** | **`0.95`** | **`16.0 mm³/s`** | `80 – 120 mm/s` | Watertight irrigation saucers, chemical/UV resistance |
 | **Bambu ASA** | Acrylonitrile Styrene Acrylate | `240 – 270 °C` | `80 °C / 8–12 h` | **`260 °C` / `90 °C`** | **`265 °C` / `90 °C`** | **`0.96`** | **`12.0 mm³/s`** | `60 – 90 mm/s` | Direct outdoor sun, high heat resistance (`> 95 °C`) |
 
@@ -26,7 +27,7 @@
 
 ---
 
-## 2. Dedicated Process Profile Matrix (7 Filaments × 6 Layer Heights = 42 Profiles)
+## 2. Dedicated Process Profile Matrix (8 Filaments × 6 Layer Heights = 48 Profiles)
 
 Every profile is formatted as **`<layer_height> <Brand> <Type> @BBL P2S`**, pre-configured with speeds, accelerations, and shell thicknesses calibrated for that specific filament chemistry and layer resolution:
 
@@ -74,6 +75,12 @@ Every profile is formatted as **`<layer_height> <Brand> <Type> @BBL P2S`**, pre-
 | **`0.20mm Vertexfil PETG Basic @BBL P2S`** | `0.20 mm` | `90 mm/s` | `165 mm/s` | `180 mm/s` | `160 mm/s` | `90 mm/s` | `3,500 mm/s²` | `9,000 mm/s²` | `5` / `4` | Everyday fast PETG structural parts |
 | **`0.24mm Vertexfil PETG Basic @BBL P2S`** | `0.24 mm` | `95 mm/s` | `145 mm/s` | `150 mm/s` | `140 mm/s` | `100 mm/s` | `3,500 mm/s²` | `9,000 mm/s²` | `4` / `3` | Fast planters, structural trellis cages |
 | **`0.28mm Vertexfil PETG Basic @BBL P2S`** | `0.28 mm` | `85 mm/s` | `125 mm/s` | `130 mm/s` | `120 mm/s` | `100 mm/s` | `3,500 mm/s²` | `9,000 mm/s²` | `4` / `3` | **Max Throughput:** Heavy trays & pots |
+| **`0.08mm Kingroon TPU 95A @BBL P2S`** | `0.08 mm` | `25 mm/s` | `35 mm/s` | `40 mm/s` | `35 mm/s` | `30 mm/s` | `800 mm/s²` | `1,500 mm/s²` | `9` / `7` | Ultra-smooth micro-gaskets, watch straps |
+| **`0.12mm Kingroon TPU 95A @BBL P2S`** | `0.12 mm` | `30 mm/s` | `40 mm/s` | `45 mm/s` | `40 mm/s` | `30 mm/s` | `1,000 mm/s²` | `1,800 mm/s²` | `7` / `5` | Detailed phone cases, soft tactile grips |
+| **`0.16mm Kingroon TPU 95A @BBL P2S`** | `0.16 mm` | `30 mm/s` | `40 mm/s` | `45 mm/s` | `40 mm/s` | `30 mm/s` | `1,000 mm/s²` | `2,000 mm/s²` | `6` / `5` | Waterproof seals, snap-on protective covers |
+| **`0.20mm Kingroon TPU 95A @BBL P2S`** | `0.20 mm` | `35 mm/s` | `45 mm/s` | `45 mm/s` | `40 mm/s` | `30 mm/s` | `1,200 mm/s²` | `2,000 mm/s²` | `5` / `4` | **Default TPU:** Bumpers, tires, feet, straps |
+| **`0.24mm Kingroon TPU 95A @BBL P2S`** | `0.24 mm` | `30 mm/s` | `35 mm/s` | `35 mm/s` | `30 mm/s` | `30 mm/s` | `1,200 mm/s²` | `2,000 mm/s²` | `4` / `3` | Thick vibration pads, protective mats |
+| **`0.28mm Kingroon TPU 95A @BBL P2S`** | `0.28 mm` | `25 mm/s` | `30 mm/s` | `30 mm/s` | `25 mm/s` | `30 mm/s` | `1,000 mm/s²` | `1,800 mm/s²` | `4` / `3` | Heavy-duty cushions, airless balls |
 
 ---
 
@@ -159,3 +166,14 @@ Every profile is formatted as **`<layer_height> <Brand> <Type> @BBL P2S`**, pre-
   * **Other Layers:** `250 °C` nozzle, `80 °C` bed, Cooling `25 – 55%`, Overhang Fan `60%`, Retraction `0.4 mm` w/ Wipe `ON`.
 * **Volumetric Flow ($V_{max}$):** `16.0 mm³/s`, Flow Ratio `0.95` *(keeps `0.20 mm` printing within `~178–190 mm/s`, cleanly inside the `≤ 200 mm/s*` rating)*.
 * **Installed Filament Preset:** `Vertexfil PETG Basic 0.4`
+
+### H. Kingroon TPU 95A *(SKU `C0468`, `1.75 ± 0.02 mm`)*
+* **Chemistry & Shore Hardness:** Thermoplastic Polyurethane (`95A` Shore hardness, density `1.22 g/cm³`). High elasticity, oil/chemical/UV/abrasion resistant, waterproof.
+* **MANDATORY Feeding Rule (NO AMS!):** Standard `95A` TPU is **incompatible with AMS / AMS 2 Pro**. Feed via **Direct Top-Feed** using a short extra `4 × 2.5 mm` PTFE guide tube (`~25–45 cm`) plugged straight into the P2S toolhead pneumatic collet with the **Top Glass Lid REMOVED** and **Front Door OPEN** (see full illustrated guide in [`TPU_P2S_VISUAL_GUIDE.md`](TPU_P2S_VISUAL_GUIDE.md)).
+* **Build Plate & Glue Rule (Official Kingroon Spec):** Recommended on **Textured PEI, Cool Plate, or High-Temp Plate** with **Glue Stick as a release agent** (prevents TPU from bonding permanently and tearing PEI). **Not Recommended:** Engineering Plate.
+* **Drying:** Dry **`65 – 70 °C` for `6 – 8 h`** before printing (`55 – 60 °C / 4–6 h` for mild refreshment). Store immediately in sealed desiccant bags.
+* **Thermal & Retraction Sweet Spot (Bambu Lab P2S, `0.4 mm` Textured PEI):**
+  * **First Layer:** `222 °C` nozzle, `35 °C` bed (+ glue stick), Cooling Fan `OFF` (layer 1), Initial Layer Speed `20 mm/s`.
+  * **Other Layers:** `225 °C` nozzle, `35 °C` bed, Cooling `100%` (Aux `70%`), Retraction **`0.4 mm` @ `20 mm/s`** (`15 mm/s` deretract) w/ Wipe `ON` & **Avoid Crossing Walls `ON`**.
+* **Volumetric Flow ($V_{max}$):** **`3.6 mm³/s`**, Flow Ratio **`1.00`** *(caps `0.20 mm` speed to `~43 mm/s`, safely inside Kingroon's `20–50 mm/s` range)*.
+* **Installed Presets:** `Kingroon TPU 95A @Bambu Lab P2S 0.4 nozzle` *(Custom Filament in `filament/base/`)* & `Kingroon TPU 95A 0.4` *(User Filament Preset)*.
