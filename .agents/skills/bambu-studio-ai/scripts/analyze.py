@@ -104,14 +104,38 @@ def analyze_mesh(stl_path: Path) -> dict:
     severe_overhang_60_area = 0.0
     signed_volume = 0.0
 
-    # Edge map for manifold check (quantized to 1e-4 mm)
+    # Edge map for manifold check + Union-Find for connected-component floating-island detection
     edge_counts = {}
+    vert_ids = {}
+    parent = []
+
+    def get_vid(qv):
+        vid = vert_ids.get(qv)
+        if vid is None:
+            vid = len(parent)
+            vert_ids[qv] = vid
+            parent.append(vid)
+        return vid
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
 
     def qvert(v):
         return (round(v[0], 4), round(v[1], 4), round(v[2], 4))
 
     for v1, v2, v3 in triangles:
         qv1, qv2, qv3 = qvert(v1), qvert(v2), qvert(v3)
+        id1, id2, id3 = get_vid(qv1), get_vid(qv2), get_vid(qv3)
+        union(id1, id2)
+        union(id2, id3)
         for a, b in ((qv1, qv2), (qv2, qv3), (qv3, qv1)):
             edge = (a, b) if a < b else (b, a)
             edge_counts[edge] = edge_counts.get(edge, 0) + 1
@@ -152,6 +176,8 @@ def analyze_mesh(stl_path: Path) -> dict:
 
     non_manifold_edges = sum(1 for c in edge_counts.values() if c != 2)
     is_watertight = non_manifold_edges == 0
+    connected_components = len({find(i) for i in range(len(parent))})
+    is_single_solid = connected_components == 1
     volume_cm3 = abs(signed_volume) / 1000.0
 
     fits_p2s = (
@@ -166,8 +192,8 @@ def analyze_mesh(stl_path: Path) -> dict:
     )
 
     overhang_pct = (overhang_45_area / total_area * 100.0) if total_area > 0 else 0.0
-    # Allow minor horizontal bridge areas (e.g., teardrop truncated ceiling or sacrificial screw bridge < 150 mm^2)
-    support_free_pass = severe_overhang_60_area < 150.0 and overhang_pct < 5.0
+    # Strict support-free threshold: disallow wide horizontal ceilings/floating ledges (>60 deg)
+    support_free_pass = severe_overhang_60_area < 60.0 and overhang_pct < 3.5
 
     report = {
         "file": str(stl_path),
@@ -183,13 +209,15 @@ def analyze_mesh(stl_path: Path) -> dict:
         "bed_contact_area_mm2": round(bed_contact_area, 1),
         "is_watertight_manifold": is_watertight,
         "non_manifold_edges": non_manifold_edges,
+        "connected_components": connected_components,
+        "is_single_connected_solid": is_single_solid,
         "fits_p2s_256mm": fits_p2s,
         "fits_safe_margin_250mm": fits_safe,
         "overhang_gt_45deg_area_mm2": round(overhang_45_area, 2),
         "overhang_gt_60deg_area_mm2": round(severe_overhang_60_area, 2),
         "overhang_gt_45deg_percent": round(overhang_pct, 2),
-        "support_free_verdict": "PASS (Support-Free Ready)" if support_free_pass else "WARN (Check Overhangs/Bridges)",
-        "overall_pass": is_watertight and fits_p2s and bed_contact_area > 10.0 and support_free_pass,
+        "support_free_verdict": "PASS (Support-Free Ready)" if support_free_pass else "FAIL (Overhangs Exceed Support-Free Limit)",
+        "overall_pass": is_watertight and is_single_solid and fits_p2s and bed_contact_area > 10.0 and support_free_pass,
     }
     return report
 
@@ -205,11 +233,12 @@ def format_markdown_report(r: dict) -> str:
         "| :--- | :--- | :--- |",
         f"| **1. P2S Build Volume (`256×256×256 mm`)** | {'PASS' if r['fits_p2s_256mm'] else 'FAIL'} | `{dims['x']} × {dims['y']} × {dims['z']} mm` |",
         f"| **2. Watertight / Manifold Mesh** | {'PASS' if r['is_watertight_manifold'] else 'FAIL'} | `{r['triangle_count']} tris` (`{r['non_manifold_edges']}` non-manifold edges) |",
-        f"| **3. Part Volume & Filament Est.** | INFO | `{r['volume_cm3']} cm³` (~`{round(r['volume_cm3'] * 1.24, 1)} g` PLA solid / ~`{round(r['volume_cm3'] * 1.24 * 0.35, 1)} g` @ 20% infill) |",
-        f"| **4. Bed Alignment (`Z_min`)** | {'PASS' if abs(r['bounds_z_mm']['min_z']) <= 0.05 else 'WARN'} | `Z_min = {r['bounds_z_mm']['min_z']} mm` |",
-        f"| **5. First-Layer Bed Contact** | {'PASS' if r['bed_contact_area_mm2'] >= 25.0 else 'WARN'} | `{r['bed_contact_area_mm2']} mm²` on build plate |",
-        f"| **6. Support-Free Overhangs (`<= 45°`)** | {r['support_free_verdict']} | `{r['overhang_gt_45deg_area_mm2']} mm²` (`{r['overhang_gt_45deg_percent']}%` of surface) `> 45°` |",
-        f"| **7. Steep Overhang / Bridge Area (`> 60°`)** | {'PASS' if r['overhang_gt_60deg_area_mm2'] < 150.0 else 'WARN'} | `{r['overhang_gt_60deg_area_mm2']} mm²` (small bridges/teardrop caps OK) |",
+        f"| **3. Single Connected Solid (Zero Floating Islands)** | {'PASS' if r['is_single_connected_solid'] else 'FAIL'} | `{r['connected_components']}` connected component(s) |",
+        f"| **4. Part Volume & Filament Est.** | INFO | `{r['volume_cm3']} cm³` (~`{round(r['volume_cm3'] * 1.24, 1)} g` PLA solid / ~`{round(r['volume_cm3'] * 1.24 * 0.35, 1)} g` @ 20% infill) |",
+        f"| **5. Bed Alignment (`Z_min`)** | {'PASS' if abs(r['bounds_z_mm']['min_z']) <= 0.05 else 'WARN'} | `Z_min = {r['bounds_z_mm']['min_z']} mm` |",
+        f"| **6. First-Layer Bed Contact** | {'PASS' if r['bed_contact_area_mm2'] >= 25.0 else 'WARN'} | `{r['bed_contact_area_mm2']} mm²` on build plate |",
+        f"| **7. Support-Free Overhangs (`<= 45°`)** | {r['support_free_verdict']} | `{r['overhang_gt_45deg_area_mm2']} mm²` (`{r['overhang_gt_45deg_percent']}%` of surface) `> 45°` |",
+        f"| **8. Steep Overhang / Bridge Area (`> 60°`)** | {'PASS' if r['overhang_gt_60deg_area_mm2'] < 60.0 else 'FAIL'} | `{r['overhang_gt_60deg_area_mm2']} mm²` (must be `< 60 mm²` for support-free FDM) |",
         "",
     ]
     return "\n".join(lines)

@@ -2,9 +2,12 @@
 generate_all_filament_and_process_profiles.py
 =============================================
 Generates and installs calibrated filament and process profiles for Bambu Lab P2S:
-- 5 Filaments: UJOYBIO Elite PLA+, Kingroon PLA Basic, Kingroon PLA Matte,
-               Inslogic Tri-Color Silk PLA, Kingroon Silk PLA.
-- 6 Process Presets (0.4mm nozzle): 0.08mm, 0.12mm, 0.16mm, 0.20mm, 0.24mm, 0.28mm Extra Draft.
+- 8 Filaments: UJOYBIO Elite PLA+, Kingroon PLA Basic, Kingroon PLA Matte,
+               Inslogic Tri-Color Silk PLA, Kingroon Silk PLA,
+               Frucindra PETG, Vertexfil PETG Basic, Kingroon TPU 95A.
+- 6 Base Process Presets (0.4mm nozzle): 0.08mm, 0.12mm, 0.16mm, 0.20mm, 0.24mm, 0.28mm Extra Draft.
+- Flattened Custom Filament (`filament/base/`) for Kingroon TPU 95A so it appears in
+  Bambu Studio Custom Filaments & External Spool picker.
 Outputs to:
   1. Local workspace `profiles/`
   2. Bambu Studio user presets (`AppData/Roaming/BambuStudio/user/<BAMBU_USER_ID>/`)
@@ -326,6 +329,48 @@ FILAMENTS = [
             "filament_wipe": ["1"]
         },
         "description": "Vertexfil PETG Basic Black (1 kg, 1.75 +/- 0.02 mm). Spool: 245-255 C nozzle, 75-85 C bed, <=200 mm/s. Dry 55-65 C for 4-6h."
+    },
+    {
+        "name": "Kingroon TPU 95A 0.4",
+        "inherits": "Generic TPU @BBL P2S",
+        "base_id": "GFSU99_05",
+        "nozzle_temp": "225",
+        "nozzle_temp_init": "222",
+        "bed_temp": "35",
+        "bed_temp_init": "35",
+        "flow_ratio": "1.00",
+        "max_volumetric_speed": "3.6",
+        "fan_min_speed": "100",
+        "fan_max_speed": "100",
+        "close_fan_first_x_layers": "1",
+        "filament_type": "TPU",
+        "drying_temp": "65",
+        "drying_time": "8",
+        "extra": {
+            "filament_vendor": ["Kingroon"],
+            "filament_density": ["1.22"],
+            "filament_type": ["TPU"],
+            "filament_cost": ["20"],
+            "nozzle_temperature_range_low": ["200"],
+            "nozzle_temperature_range_high": ["235"],
+            "additional_cooling_fan_speed": ["70"],
+            "overhang_fan_speed": ["100"],
+            "cool_plate_temp": ["30"],
+            "cool_plate_temp_initial_layer": ["30"],
+            "eng_plate_temp": ["35"],
+            "eng_plate_temp_initial_layer": ["35"],
+            "hot_plate_temp": ["35"],
+            "hot_plate_temp_initial_layer": ["35"],
+            "temperature_vitrification": ["30"],
+            "filament_retraction_length": ["0.4", "0.4", "0.4"],
+            "filament_retraction_speed": ["20", "20", "20"],
+            "filament_deretraction_speed": ["15", "15", "15"],
+            "filament_wipe": ["1", "1", "1"],
+            "long_retractions_when_ec": ["0", "0", "0"],
+            "retraction_distances_when_ec": ["0", "0", "0"],
+            "filament_notes": "Kingroon TPU 95A (SKU C0468, 1.75 +/- 0.02 mm). EXTERNAL SPOOL / DIRECT TOP-FEED ONLY (NOT AMS COMPATIBLE). Apply glue stick as release agent on PEI. Top glass OFF, front door OPEN. Dry 65-70 C for 6-8h."
+        },
+        "description": "Kingroon TPU 95A (SKU C0468, 1.75 +/- 0.02 mm, Shore 95A). Direct external spool / top-feed PTFE only (NO AMS). 222/225 C nozzle, 35 C PEI bed with glue stick release layer, 3.6 mm3/s max flow. Dry 65-70 C for 6-8h."
     }
 ]
 
@@ -344,7 +389,7 @@ for fil in FILAMENTS:
         "filament_max_volumetric_speed": [fil["max_volumetric_speed"], "nil", "nil"],
         "fan_min_speed": [fil["fan_min_speed"]],
         "fan_max_speed": [fil["fan_max_speed"]],
-        "close_fan_the_first_x_layers": ["3"],
+        "close_fan_the_first_x_layers": [fil.get("close_fan_first_x_layers", "3")],
         "compatible_printers": ["Bambu Lab P2S 0.4 nozzle"],
         "version": "2.6.0.5"
     }
@@ -367,4 +412,89 @@ for fil in FILAMENTS:
     make_info_file(user_info, setting_id, fil["base_id"])
     print(f"  [OK] Filament: {fil['name']}")
 
-print("\n[SUCCESS] All 6 process presets and 5 filament profiles generated and installed!")
+# ==========================================
+# 3. BAMBU STUDIO CUSTOM FILAMENT BASE (filament/base/)
+#    Makes Kingroon TPU 95A appear natively under Custom Filaments & External Spool
+# ==========================================
+BBL_SYSTEM_FILAMENT_DIR = Path(r"<USER_HOME>\AppData\Roaming\BambuStudio\system\BBL\filament")
+if not BBL_SYSTEM_FILAMENT_DIR.exists():
+    BBL_SYSTEM_FILAMENT_DIR = Path(r"C:\Program Files\Bambu Studio\resources\profiles\BBL\filament")
+
+def load_system_filament_chain(name: str, sys_dir: Path) -> dict:
+    p = sys_dir / f"{name}.json"
+    if not p.exists():
+        return {}
+    d = json.loads(p.read_text(encoding="utf-8"))
+    res = {}
+    if d.get("inherits"):
+        res.update(load_system_filament_chain(d["inherits"], sys_dir))
+    for inc in d.get("include", []):
+        res.update(load_system_filament_chain(inc, sys_dir))
+    res.update(d)
+    return res
+
+if (BBL_SYSTEM_FILAMENT_DIR / "Bambu TPU 95A @BBL P2S.json").exists():
+    custom_name = "Kingroon TPU 95A @Bambu Lab P2S 0.4 nozzle"
+    flat_tpu = load_system_filament_chain("Bambu TPU 95A @BBL P2S", BBL_SYSTEM_FILAMENT_DIR)
+    for drop_key in ("type", "instantiation", "setting_id", "include", "description"):
+        flat_tpu.pop(drop_key, None)
+
+    custom_fil_id = "P" + hashlib.md5(custom_name.encode("utf-8")).hexdigest()[:7]
+    flat_tpu.update({
+        "from": "User",
+        "inherits": "",
+        "name": custom_name,
+        "filament_id": custom_fil_id,
+        "filament_settings_id": [custom_name],
+        "filament_vendor": ["Kingroon"],
+        "filament_type": ["TPU"],
+        "filament_density": ["1.22"],
+        "filament_cost": ["20"],
+        "default_filament_colour": [""],
+        "compatible_printers": ["Bambu Lab P2S 0.4 nozzle"],
+        "compatible_printers_condition": "",
+        "compatible_prints": [],
+        "compatible_prints_condition": "",
+        "nozzle_temperature": ["225", "225", "225"],
+        "nozzle_temperature_initial_layer": ["222", "222", "222"],
+        "nozzle_temperature_range_low": ["200"],
+        "nozzle_temperature_range_high": ["235"],
+        "textured_plate_temp": ["35"],
+        "textured_plate_temp_initial_layer": ["35"],
+        "cool_plate_temp": ["30"],
+        "cool_plate_temp_initial_layer": ["30"],
+        "eng_plate_temp": ["35"],
+        "eng_plate_temp_initial_layer": ["35"],
+        "hot_plate_temp": ["35"],
+        "hot_plate_temp_initial_layer": ["35"],
+        "filament_flow_ratio": ["1", "1", "1"],
+        "filament_max_volumetric_speed": ["3.6", "3.6", "3.6"],
+        "filament_retraction_length": ["0.4", "0.4", "0.4"],
+        "filament_retraction_speed": ["20", "20", "20"],
+        "filament_deretraction_speed": ["15", "15", "15"],
+        "filament_wipe": ["1", "1", "1"],
+        "fan_min_speed": ["100"],
+        "fan_max_speed": ["100"],
+        "close_fan_the_first_x_layers": ["1"],
+        "additional_cooling_fan_speed": ["70"],
+        "overhang_fan_speed": ["100"],
+        "filament_dev_ams_drying_temperature": ["65"] * 8,
+        "filament_dev_ams_drying_time": ["8"] * 8,
+        "filament_notes": "Kingroon TPU 95A (SKU C0468, 1.75 +/- 0.02 mm). EXTERNAL SPOOL / DIRECT TOP-FEED ONLY (NOT AMS COMPATIBLE). Apply glue stick as release agent on PEI. Top glass OFF, front door OPEN. Dry 65-70 C for 6-8h.",
+        "version": "2.9.0.75",
+    })
+    flat_tpu = dict(sorted(flat_tpu.items()))
+
+    # Save portable workspace copy
+    (PROFILES_DIR / "Kingroon_TPU_95A_Custom_Filament_P2S.json").write_text(
+        json.dumps(flat_tpu, indent=4), encoding="utf-8"
+    )
+
+    # Install into Bambu Studio filament/base/
+    user_base_dir = USER_FILAMENT_DIR / "base"
+    user_base_dir.mkdir(parents=True, exist_ok=True)
+    (user_base_dir / f"{custom_name}.json").write_text(json.dumps(flat_tpu, indent=4), encoding="utf-8")
+    make_info_file(user_base_dir / f"{custom_name}.info", gen_id("PFUS", custom_name), "")
+    print(f"  [OK] Custom Base Filament: {custom_name} (ID: {custom_fil_id})")
+
+print(f"\n[SUCCESS] All {len(PROCESSES)} process presets and {len(FILAMENTS)} filament profiles generated and installed!")

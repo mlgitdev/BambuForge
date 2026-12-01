@@ -1,0 +1,76 @@
+{
+    "from": "User",
+    "inherits": "0.16mm Standard @BBL P2S",
+    "name": "0.16mm Kingroon TPU 95A @BBL P2S",
+    "print_settings_id": "0.16mm Kingroon TPU 95A @BBL P2S",
+    "layer_height": "0.16",
+    "initial_layer_print_height": "0.20",
+    "initial_layer_speed": [
+        "20",
+        "nil",
+        "nil"
+    ],
+    "initial_layer_infill_speed": [
+        "30",
+        "nil",
+        "nil"
+    ],
+    "outer_wall_speed": [
+        "30",
+        "nil",
+        "nil"
+    ],
+    "inner_wall_speed": [
+        "40",
+        "nil",
+        "nil"
+    ],
+    "sparse_infill_speed": [
+        "45",
+        "nil",
+        "nil"
+    ],
+    "internal_solid_infill_speed": [
+        "40",
+        "nil",
+        "nil"
+    ],
+    "top_surface_speed": [
+        "30",
+        "nil",
+        "nil"
+    ],
+    "outer_wall_acceleration": [
+        "1000",
+        "nil",
+        "nil"
+    ],
+    "default_acceleration": [
+        "2000",
+        "nil",
+        "nil"
+    ],
+    "top_shell_layers": [
+        "6"
+    ],
+    "bottom_shell_layers": [
+        "5"
+    ],
+    "travel_speed": [
+        "300",
+        "nil",
+        "nil"
+    ],
+    "compatible_printers": [
+        "Bambu Lab P2S 0.4 nozzle"
+    ],
+    "version": "2.6.0.5",
+    "avoid_crossing_wall": [
+        "1"
+    ],
+    "bridge_speed": [
+        "20",
+        "nil",
+        "nil"
+    ]
+}

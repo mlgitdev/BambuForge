@@ -58,6 +58,7 @@ SYNC_ITEMS = [
     ("AGENTS.md", "AGENTS.md"),
     ("FILAMENTS.md", "FILAMENTS.md"),
     ("SPEED_TUNING_GUIDE.md", "SPEED_TUNING_GUIDE.md"),
+    ("TPU_P2S_VISUAL_GUIDE.md", "TPU_P2S_VISUAL_GUIDE.md"),
     ("profiles", "profiles"),
     (".agents/skills/3d-print-modeling", ".agents/skills/3d-print-modeling"),
     (".agents/skills/bambu-studio-ai", ".agents/skills/bambu-studio-ai"),
@@ -127,9 +128,13 @@ PUBLIC_LEARNED_PREFS_TEMPLATE = (
 )
 
 
-# Files inside synced directories that store personal workspace history and should be generalized/skipped in public BambuForge
+# Files inside synced directories that store personal workspace history or model-specific builders and should be skipped in public BambuForge
 SKIP_IN_PUBLIC = {
     "feedback-log.jsonl",
+    "sport_media_v2_core.py",
+    "sport_media_v2_pipeline.py",
+    "watering_can_hydraulics.py",
+    "watering_can_sculpt_engine.py",
 }
 
 

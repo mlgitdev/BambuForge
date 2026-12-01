@@ -159,11 +159,32 @@ FILAMENT_SPECS = {
         "0.20mm": ("90", "165", "180", "160", "3500", "9000"),
         "0.24mm": ("95", "145", "150", "140", "3500", "9000"),
         "0.28mm": ("85", "125", "130", "120", "3500", "9000"),
+    },
+    "Kingroon TPU 95A": {
+        "0.08mm": ("25", "35", "40", "35", "800", "1500"),
+        "0.12mm": ("30", "40", "45", "40", "1000", "1800"),
+        "0.16mm": ("30", "40", "45", "40", "1000", "2000"),
+        "0.20mm": ("35", "45", "45", "40", "1200", "2000"),
+        "0.24mm": ("30", "35", "35", "30", "1200", "2000"),
+        "0.28mm": ("25", "30", "30", "25", "1000", "1800"),
     }
 }
 
+# Per-filament extra process overrides (e.g. TPU stringing prevention & slow 1st layer)
+FILAMENT_PROCESS_OVERRIDES = {
+    "Kingroon TPU 95A": {
+        "initial_layer_speed": ["20", "nil", "nil"],
+        "initial_layer_infill_speed": ["30", "nil", "nil"],
+        "top_surface_speed": ["30", "nil", "nil"],
+        "travel_speed": ["300", "nil", "nil"],
+        "avoid_crossing_wall": ["1"],
+        "bridge_speed": ["20", "nil", "nil"],
+    }
+}
+
+total_expected = len(FILAMENT_SPECS) * 6
 count = 0
-print(f"--- Generating {len(FILAMENT_SPECS) * 6} Specific Process Profiles ---")
+print(f"--- Generating {total_expected} Specific Process Profiles ---")
 for fil_brand, layer_map in FILAMENT_SPECS.items():
     for lh_key, speeds in layer_map.items():
         ls = LAYER_SPECS[lh_key]
@@ -197,6 +218,8 @@ for fil_brand, layer_map in FILAMENT_SPECS.items():
         }
         if "support_threshold_angle" in ls:
             proc_dict["support_threshold_angle"] = [ls["support_threshold_angle"]]
+        if fil_brand in FILAMENT_PROCESS_OVERRIDES:
+            proc_dict.update(FILAMENT_PROCESS_OVERRIDES[fil_brand])
 
         setting_id = gen_id("PPUS", profile_name)
 
@@ -211,6 +234,6 @@ for fil_brand, layer_map in FILAMENT_SPECS.items():
         make_info_file(user_info, setting_id, ls["base_id"])
 
         count += 1
-        print(f"[{count:02d}/30] Installed: {profile_name}")
+        print(f"[{count:02d}/{total_expected}] Installed: {profile_name}")
 
 print(f"\n[SUCCESS] Successfully generated and installed all {count} custom process profiles!")
