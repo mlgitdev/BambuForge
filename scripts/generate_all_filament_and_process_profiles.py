@@ -2,12 +2,12 @@
 generate_all_filament_and_process_profiles.py
 =============================================
 Generates and installs calibrated filament and process profiles for Bambu Lab P2S:
-- 9 Filaments: UJOYBIO Elite PLA+, Kingroon PLA Basic, Kingroon PLA Matte,
-               Inslogic Tri-Color Silk PLA, Kingroon Silk PLA,
-               Frucindra PETG, Vertexfil PETG Basic, Kingroon PETG, Kingroon TPU 95A.
+- 10 Filaments: UJOYBIO Elite PLA+, Kingroon PLA Basic, Kingroon PLA Matte,
+                Inslogic Silk PLA Multi-Color, Kingroon Silk PLA, SUNLU PLA+ Transparent,
+                Frucindra PETG, Vertexfil PETG Basic, Kingroon PETG, Kingroon TPU 95A.
 - 6 Base Process Presets (0.4mm nozzle): 0.08mm, 0.12mm, 0.16mm, 0.20mm, 0.24mm, 0.28mm Extra Draft.
-- Flattened Custom Filaments (`filament/base/`) for Kingroon PETG & Kingroon TPU 95A so they
-  appear natively in Bambu Studio Custom Filaments, AMS, and External Spool pickers.
+- Flattened Custom Filaments (`filament/base/`) so third-party filaments appear natively
+  in Bambu Studio Custom Filaments, AMS, and External Spool pickers.
 Outputs to:
   1. Local workspace `profiles/`
   2. Bambu Studio user presets (`AppData/Roaming/BambuStudio/user/<BAMBU_USER_ID>/`)
@@ -239,7 +239,7 @@ FILAMENTS = [
         "description": "Kingroon PLA Matte. Mineral-dulled satin finish. Capped at 13.5 mm3/s for strong layer fusion."
     },
     {
-        "name": "Inslogic Tri-Color Silk PLA 0.4",
+        "name": "Inslogic Silk PLA Multi-Color 0.4",
         "inherits": "Generic PLA Silk @BBL P2S",
         "base_id": "GFSL96_03",
         "nozzle_temp": "222",
@@ -251,7 +251,21 @@ FILAMENTS = [
         "fan_min_speed": "100",
         "fan_max_speed": "100",
         "filament_type": "PLA",
-        "description": "Inslogic Co-Extruded Tri-Color Silk PLA. 222C core melt with 12 mm3/s flow for brilliant metallic luster."
+        "drying_temp": "55",
+        "drying_time": "4",
+        "extra": {
+            "filament_vendor": ["Inslogic"],
+            "filament_density": ["1.25"],
+            "filament_type": ["PLA"],
+            "nozzle_temperature_range_low": ["205"],
+            "nozzle_temperature_range_high": ["230"],
+            "eng_plate_temp": ["55"],
+            "eng_plate_temp_initial_layer": ["60"],
+            "hot_plate_temp": ["55"],
+            "hot_plate_temp_initial_layer": ["60"],
+            "filament_notes": "Inslogic Silk PLA Multi-Color (Dual-Color & Tri-Color, ASIN B0DZHHG3NB / B0DZHK82YC, 1.75 +/- 0.02 mm). Box spec: 205-215 C @ 50-100 mm/s, 215-230 C @ 100-200 mm/s, Bed 50-60 C. Density 1.25 g/cm3. Dry 55 C for 4h. Lock outer wall 40-55 mm/s for mirror luster."
+        },
+        "description": "Inslogic Silk PLA Multi-Color (Dual-Color & Tri-Color, 1.75 +/- 0.02 mm). 205-215 C @ 50-100 mm/s, 215-230 C @ 100-200 mm/s, Bed 50-60 C, 12 mm3/s max flow."
     },
     {
         "name": "Kingroon Silk PLA 0.4",
@@ -266,7 +280,53 @@ FILAMENTS = [
         "fan_min_speed": "100",
         "fan_max_speed": "100",
         "filament_type": "PLA",
-        "description": "Kingroon High-Luster Silk PLA. Capped at 11 mm3/s to ensure rich reflective shine without milkiness."
+        "drying_temp": "50",
+        "drying_time": "8",
+        "extra": {
+            "filament_vendor": ["Kingroon"],
+            "filament_density": ["1.21"],
+            "filament_type": ["PLA"],
+            "nozzle_temperature_range_low": ["195"],
+            "nozzle_temperature_range_high": ["230"],
+            "eng_plate_temp": ["55"],
+            "eng_plate_temp_initial_layer": ["60"],
+            "hot_plate_temp": ["55"],
+            "hot_plate_temp_initial_layer": ["60"],
+            "filament_notes": "Kingroon Silk PLA (SKU KR-SILK003Y-1CH series / ASIN B0BQ6WTMH5, 1.75 mm). Nozzle 195-230 C, Bed 50-70 C, Density 1.21 g/cm3, MFI 12.8 g/10min, HDT 50 C. Dry 50 C / 8h oven (55 C / 8h AMS). Lock outer wall 35-50 mm/s."
+        },
+        "description": "Kingroon Silk PLA (SKU KR-SILK003Y-1CH series / B0BQ6WTMH5). Rated 195-230 C nozzle, 50-70 C bed, density 1.21 g/cm3, MFI 12.8 g/10min. Capped at 11 mm3/s for high gloss."
+    },
+    {
+        "name": "SUNLU PLA+ Transparent 0.4",
+        "inherits": "Bambu PLA Translucent @BBL P2S 0.4 nozzle",
+        "base_id": "GFSA17_21",
+        "nozzle_temp": "218",
+        "nozzle_temp_init": "212",
+        "bed_temp": "55",
+        "bed_temp_init": "60",
+        "flow_ratio": "0.99",
+        "max_volumetric_speed": "13.0",
+        "fan_min_speed": "40",
+        "fan_max_speed": "60",
+        "close_fan_first_x_layers": "2",
+        "filament_type": "PLA",
+        "drying_temp": "50",
+        "drying_time": "6",
+        "extra": {
+            "filament_vendor": ["SUNLU"],
+            "filament_density": ["1.24"],
+            "filament_type": ["PLA"],
+            "nozzle_temperature_range_low": ["195"],
+            "nozzle_temperature_range_high": ["220"],
+            "additional_cooling_fan_speed": ["0"],
+            "overhang_fan_speed": ["80"],
+            "eng_plate_temp": ["55"],
+            "eng_plate_temp_initial_layer": ["60"],
+            "hot_plate_temp": ["55"],
+            "hot_plate_temp_initial_layer": ["60"],
+            "filament_notes": "SUNLU PLA+ Transparent (ASIN B0F42V48RM, SKU 01660409A, 1.75 +/- 0.02 mm). Spool spec: 195-205 C @ 50-100 mm/s, 205-220 C @ 100-200 mm/s, Bed 50-60 C, Spool temp resistance <70 C. Dry 45-55 C for 6-8h (never >55 C). Low wall cooling + slower outer wall for clarity."
+        },
+        "description": "SUNLU PLA+ Transparent (ASIN B0F42V48RM, SKU 01660409A, 1.75 +/- 0.02 mm). Spool: 195-220 C nozzle, 50-60 C bed, spool <70 C. Tuned 212/218 C, 0.99 flow, 40-60% cooling for optical clarity."
     },
     {
         "name": "Frucindra PETG 0.4",
@@ -496,6 +556,98 @@ def install_custom_base_filament(base_system_name: str, custom_name: str, worksp
     (user_base_dir / f"{custom_name}.json").write_text(json.dumps(flat, indent=4), encoding="utf-8")
     make_info_file(user_base_dir / f"{custom_name}.info", gen_id("PFUS", custom_name), "")
     print(f"  [OK] Custom Base Filament: {custom_name} (ID: {custom_fil_id})")
+
+install_custom_base_filament(
+    base_system_name="Generic PLA Silk @BBL P2S",
+    custom_name="Inslogic Silk PLA Multi-Color @Bambu Lab P2S 0.4 nozzle",
+    workspace_filename="Inslogic_Silk_PLA_Multi-Color_Custom_Filament_P2S.json",
+    overrides={
+        "filament_vendor": ["Inslogic"],
+        "filament_type": ["PLA"],
+        "filament_density": ["1.25"],
+        "filament_cost": ["22"],
+        "nozzle_temperature": ["222", "222", "222"],
+        "nozzle_temperature_initial_layer": ["210", "210", "210"],
+        "nozzle_temperature_range_low": ["205"],
+        "nozzle_temperature_range_high": ["230"],
+        "textured_plate_temp": ["55"],
+        "textured_plate_temp_initial_layer": ["60"],
+        "eng_plate_temp": ["55"],
+        "eng_plate_temp_initial_layer": ["60"],
+        "hot_plate_temp": ["55"],
+        "hot_plate_temp_initial_layer": ["60"],
+        "filament_flow_ratio": ["0.97", "0.97", "0.97"],
+        "filament_max_volumetric_speed": ["12", "12", "12"],
+        "fan_min_speed": ["100"],
+        "fan_max_speed": ["100"],
+        "close_fan_the_first_x_layers": ["3"],
+        "filament_dev_ams_drying_temperature": ["55"] * 8,
+        "filament_dev_ams_drying_time": ["4"] * 8,
+        "filament_notes": "Inslogic Silk PLA Multi-Color (Dual-Color & Tri-Color, ASIN B0DZHHG3NB / B0DZHK82YC, 1.75 +/- 0.02 mm). Box spec: 205-215 C @ 50-100 mm/s, 215-230 C @ 100-200 mm/s, Bed 50-60 C. Density 1.25 g/cm3. Dry 55 C for 4h. Lock outer wall 40-55 mm/s for mirror luster.",
+    },
+)
+
+install_custom_base_filament(
+    base_system_name="Generic PLA Silk @BBL P2S",
+    custom_name="Kingroon Silk PLA @Bambu Lab P2S 0.4 nozzle",
+    workspace_filename="Kingroon_Silk_PLA_Custom_Filament_P2S.json",
+    overrides={
+        "filament_vendor": ["Kingroon"],
+        "filament_type": ["PLA"],
+        "filament_density": ["1.21"],
+        "filament_cost": ["20"],
+        "nozzle_temperature": ["220", "220", "220"],
+        "nozzle_temperature_initial_layer": ["210", "210", "210"],
+        "nozzle_temperature_range_low": ["195"],
+        "nozzle_temperature_range_high": ["230"],
+        "textured_plate_temp": ["55"],
+        "textured_plate_temp_initial_layer": ["60"],
+        "eng_plate_temp": ["55"],
+        "eng_plate_temp_initial_layer": ["60"],
+        "hot_plate_temp": ["55"],
+        "hot_plate_temp_initial_layer": ["60"],
+        "filament_flow_ratio": ["0.97", "0.97", "0.97"],
+        "filament_max_volumetric_speed": ["11", "11", "11"],
+        "fan_min_speed": ["100"],
+        "fan_max_speed": ["100"],
+        "close_fan_the_first_x_layers": ["3"],
+        "filament_dev_ams_drying_temperature": ["50"] * 8,
+        "filament_dev_ams_drying_time": ["8"] * 8,
+        "filament_notes": "Kingroon Silk PLA (SKU KR-SILK003Y-1CH series / ASIN B0BQ6WTMH5, 1.75 mm). Nozzle 195-230 C, Bed 50-70 C, Density 1.21 g/cm3, MFI 12.8 g/10min, HDT 50 C. Dry 50 C / 8h oven (55 C / 8h AMS). Lock outer wall 35-50 mm/s.",
+    },
+)
+
+install_custom_base_filament(
+    base_system_name="Bambu PLA Translucent @BBL P2S 0.4 nozzle",
+    custom_name="SUNLU PLA+ Transparent @Bambu Lab P2S 0.4 nozzle",
+    workspace_filename="SUNLU_PLA+_Transparent_Custom_Filament_P2S.json",
+    overrides={
+        "filament_vendor": ["SUNLU"],
+        "filament_type": ["PLA"],
+        "filament_density": ["1.24"],
+        "filament_cost": ["20"],
+        "nozzle_temperature": ["218", "218", "218"],
+        "nozzle_temperature_initial_layer": ["212", "212", "212"],
+        "nozzle_temperature_range_low": ["195"],
+        "nozzle_temperature_range_high": ["220"],
+        "textured_plate_temp": ["55"],
+        "textured_plate_temp_initial_layer": ["60"],
+        "eng_plate_temp": ["55"],
+        "eng_plate_temp_initial_layer": ["60"],
+        "hot_plate_temp": ["55"],
+        "hot_plate_temp_initial_layer": ["60"],
+        "filament_flow_ratio": ["0.99", "0.99", "0.99"],
+        "filament_max_volumetric_speed": ["13", "13", "13"],
+        "fan_min_speed": ["40"],
+        "fan_max_speed": ["60"],
+        "close_fan_the_first_x_layers": ["2"],
+        "additional_cooling_fan_speed": ["0"],
+        "overhang_fan_speed": ["80"],
+        "filament_dev_ams_drying_temperature": ["50"] * 8,
+        "filament_dev_ams_drying_time": ["6"] * 8,
+        "filament_notes": "SUNLU PLA+ Transparent (ASIN B0F42V48RM, SKU 01660409A, 1.75 +/- 0.02 mm). Spool spec: 195-205 C @ 50-100 mm/s, 205-220 C @ 100-200 mm/s, Bed 50-60 C, Spool temp resistance <70 C. Dry 45-55 C for 6-8h (never >55 C). Low wall cooling + slower outer wall for clarity.",
+    },
+)
 
 install_custom_base_filament(
     base_system_name="Generic PETG @BBL P2S",
