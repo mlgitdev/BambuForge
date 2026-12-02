@@ -2,12 +2,12 @@
 generate_all_filament_and_process_profiles.py
 =============================================
 Generates and installs calibrated filament and process profiles for Bambu Lab P2S:
-- 8 Filaments: UJOYBIO Elite PLA+, Kingroon PLA Basic, Kingroon PLA Matte,
+- 9 Filaments: UJOYBIO Elite PLA+, Kingroon PLA Basic, Kingroon PLA Matte,
                Inslogic Tri-Color Silk PLA, Kingroon Silk PLA,
-               Frucindra PETG, Vertexfil PETG Basic, Kingroon TPU 95A.
+               Frucindra PETG, Vertexfil PETG Basic, Kingroon PETG, Kingroon TPU 95A.
 - 6 Base Process Presets (0.4mm nozzle): 0.08mm, 0.12mm, 0.16mm, 0.20mm, 0.24mm, 0.28mm Extra Draft.
-- Flattened Custom Filament (`filament/base/`) for Kingroon TPU 95A so it appears in
-  Bambu Studio Custom Filaments & External Spool picker.
+- Flattened Custom Filaments (`filament/base/`) for Kingroon PETG & Kingroon TPU 95A so they
+  appear natively in Bambu Studio Custom Filaments, AMS, and External Spool pickers.
 Outputs to:
   1. Local workspace `profiles/`
   2. Bambu Studio user presets (`AppData/Roaming/BambuStudio/user/<BAMBU_USER_ID>/`)
@@ -331,6 +331,38 @@ FILAMENTS = [
         "description": "Vertexfil PETG Basic Black (1 kg, 1.75 +/- 0.02 mm). Spool: 245-255 C nozzle, 75-85 C bed, <=200 mm/s. Dry 55-65 C for 4-6h."
     },
     {
+        "name": "Kingroon PETG 0.4",
+        "inherits": "Generic PETG @BBL P2S",
+        "base_id": "GFSG99_09",
+        "nozzle_temp": "245",
+        "nozzle_temp_init": "240",
+        "bed_temp": "75",
+        "bed_temp_init": "80",
+        "flow_ratio": "0.95",
+        "max_volumetric_speed": "14.5",
+        "fan_min_speed": "30",
+        "fan_max_speed": "65",
+        "filament_type": "PETG",
+        "drying_temp": "55",
+        "drying_time": "8",
+        "extra": {
+            "filament_vendor": ["Kingroon"],
+            "filament_density": ["1.26"],
+            "filament_type": ["PETG"],
+            "nozzle_temperature_range_low": ["230"],
+            "nozzle_temperature_range_high": ["250"],
+            "overhang_fan_speed": ["70"],
+            "eng_plate_temp": ["75"],
+            "eng_plate_temp_initial_layer": ["80"],
+            "hot_plate_temp": ["75"],
+            "hot_plate_temp_initial_layer": ["80"],
+            "filament_retraction_length": ["0.4"],
+            "filament_wipe": ["1"],
+            "filament_notes": "Kingroon PETG (1.75 +/- 0.02 mm, SKU series C0377-C0398). Density 1.26 g/cm3, MFI 20 g/10min (250 C/2.16kg), HDT 62 C. Nozzle 230-250 C, Bed 70-90 C. Dry 50-65 C for 8h. AMS compatible."
+        },
+        "description": "Kingroon PETG (1.75 +/- 0.02 mm, SKU series C0377-C0398). Rated 230-250 C nozzle, 70-90 C bed, MFI 20 g/10min, density 1.26 g/cm3. Dry 50-65 C for 8h."
+    },
+    {
         "name": "Kingroon TPU 95A 0.4",
         "inherits": "Generic TPU @BBL P2S",
         "base_id": "GFSU99_05",
@@ -413,8 +445,8 @@ for fil in FILAMENTS:
     print(f"  [OK] Filament: {fil['name']}")
 
 # ==========================================
-# 3. BAMBU STUDIO CUSTOM FILAMENT BASE (filament/base/)
-#    Makes Kingroon TPU 95A appear natively under Custom Filaments & External Spool
+# 3. BAMBU STUDIO CUSTOM FILAMENT BASES (filament/base/)
+#    Makes custom filaments appear natively under Custom Filaments, AMS & External Spool
 # ==========================================
 BBL_SYSTEM_FILAMENT_DIR = Path(r"<USER_HOME>\AppData\Roaming\BambuStudio\system\BBL\filament")
 if not BBL_SYSTEM_FILAMENT_DIR.exists():
@@ -433,28 +465,80 @@ def load_system_filament_chain(name: str, sys_dir: Path) -> dict:
     res.update(d)
     return res
 
-if (BBL_SYSTEM_FILAMENT_DIR / "Bambu TPU 95A @BBL P2S.json").exists():
-    custom_name = "Kingroon TPU 95A @Bambu Lab P2S 0.4 nozzle"
-    flat_tpu = load_system_filament_chain("Bambu TPU 95A @BBL P2S", BBL_SYSTEM_FILAMENT_DIR)
+def install_custom_base_filament(base_system_name: str, custom_name: str, workspace_filename: str, overrides: dict):
+    if not (BBL_SYSTEM_FILAMENT_DIR / f"{base_system_name}.json").exists():
+        return
+    flat = load_system_filament_chain(base_system_name, BBL_SYSTEM_FILAMENT_DIR)
     for drop_key in ("type", "instantiation", "setting_id", "include", "description"):
-        flat_tpu.pop(drop_key, None)
+        flat.pop(drop_key, None)
 
     custom_fil_id = "P" + hashlib.md5(custom_name.encode("utf-8")).hexdigest()[:7]
-    flat_tpu.update({
+    flat.update({
         "from": "User",
         "inherits": "",
         "name": custom_name,
         "filament_id": custom_fil_id,
         "filament_settings_id": [custom_name],
-        "filament_vendor": ["Kingroon"],
-        "filament_type": ["TPU"],
-        "filament_density": ["1.22"],
-        "filament_cost": ["20"],
         "default_filament_colour": [""],
         "compatible_printers": ["Bambu Lab P2S 0.4 nozzle"],
         "compatible_printers_condition": "",
         "compatible_prints": [],
         "compatible_prints_condition": "",
+        "version": "2.9.0.75",
+    })
+    flat.update(overrides)
+    flat = dict(sorted(flat.items()))
+
+    (PROFILES_DIR / workspace_filename).write_text(json.dumps(flat, indent=4), encoding="utf-8")
+
+    user_base_dir = USER_FILAMENT_DIR / "base"
+    user_base_dir.mkdir(parents=True, exist_ok=True)
+    (user_base_dir / f"{custom_name}.json").write_text(json.dumps(flat, indent=4), encoding="utf-8")
+    make_info_file(user_base_dir / f"{custom_name}.info", gen_id("PFUS", custom_name), "")
+    print(f"  [OK] Custom Base Filament: {custom_name} (ID: {custom_fil_id})")
+
+install_custom_base_filament(
+    base_system_name="Generic PETG @BBL P2S",
+    custom_name="Kingroon PETG @Bambu Lab P2S 0.4 nozzle",
+    workspace_filename="Kingroon_PETG_Custom_Filament_P2S.json",
+    overrides={
+        "filament_vendor": ["Kingroon"],
+        "filament_type": ["PETG"],
+        "filament_density": ["1.26"],
+        "filament_cost": ["20"],
+        "nozzle_temperature": ["245", "245", "245"],
+        "nozzle_temperature_initial_layer": ["240", "240", "240"],
+        "nozzle_temperature_range_low": ["230"],
+        "nozzle_temperature_range_high": ["250"],
+        "textured_plate_temp": ["75"],
+        "textured_plate_temp_initial_layer": ["80"],
+        "eng_plate_temp": ["75"],
+        "eng_plate_temp_initial_layer": ["80"],
+        "hot_plate_temp": ["75"],
+        "hot_plate_temp_initial_layer": ["80"],
+        "filament_flow_ratio": ["0.95", "0.95", "0.95"],
+        "filament_max_volumetric_speed": ["14.5", "14.5", "14.5"],
+        "filament_retraction_length": ["0.4", "0.4", "0.4"],
+        "filament_wipe": ["1", "1", "1"],
+        "fan_min_speed": ["30"],
+        "fan_max_speed": ["65"],
+        "close_fan_the_first_x_layers": ["3"],
+        "overhang_fan_speed": ["70"],
+        "filament_dev_ams_drying_temperature": ["55"] * 8,
+        "filament_dev_ams_drying_time": ["8"] * 8,
+        "filament_notes": "Kingroon PETG (1.75 +/- 0.02 mm, SKU series C0377-C0398). Density 1.26 g/cm3, MFI 20 g/10min (250 C/2.16kg), HDT 62 C. Nozzle 230-250 C, Bed 70-90 C. Dry 50-65 C for 8h. AMS compatible.",
+    },
+)
+
+install_custom_base_filament(
+    base_system_name="Bambu TPU 95A @BBL P2S",
+    custom_name="Kingroon TPU 95A @Bambu Lab P2S 0.4 nozzle",
+    workspace_filename="Kingroon_TPU_95A_Custom_Filament_P2S.json",
+    overrides={
+        "filament_vendor": ["Kingroon"],
+        "filament_type": ["TPU"],
+        "filament_density": ["1.22"],
+        "filament_cost": ["20"],
         "nozzle_temperature": ["225", "225", "225"],
         "nozzle_temperature_initial_layer": ["222", "222", "222"],
         "nozzle_temperature_range_low": ["200"],
@@ -481,20 +565,7 @@ if (BBL_SYSTEM_FILAMENT_DIR / "Bambu TPU 95A @BBL P2S.json").exists():
         "filament_dev_ams_drying_temperature": ["65"] * 8,
         "filament_dev_ams_drying_time": ["8"] * 8,
         "filament_notes": "Kingroon TPU 95A (SKU C0468, 1.75 +/- 0.02 mm). EXTERNAL SPOOL / DIRECT TOP-FEED ONLY (NOT AMS COMPATIBLE). Apply glue stick as release agent on PEI. Top glass OFF, front door OPEN. Dry 65-70 C for 6-8h.",
-        "version": "2.9.0.75",
-    })
-    flat_tpu = dict(sorted(flat_tpu.items()))
-
-    # Save portable workspace copy
-    (PROFILES_DIR / "Kingroon_TPU_95A_Custom_Filament_P2S.json").write_text(
-        json.dumps(flat_tpu, indent=4), encoding="utf-8"
-    )
-
-    # Install into Bambu Studio filament/base/
-    user_base_dir = USER_FILAMENT_DIR / "base"
-    user_base_dir.mkdir(parents=True, exist_ok=True)
-    (user_base_dir / f"{custom_name}.json").write_text(json.dumps(flat_tpu, indent=4), encoding="utf-8")
-    make_info_file(user_base_dir / f"{custom_name}.info", gen_id("PFUS", custom_name), "")
-    print(f"  [OK] Custom Base Filament: {custom_name} (ID: {custom_fil_id})")
+    },
+)
 
 print(f"\n[SUCCESS] All {len(PROCESSES)} process presets and {len(FILAMENTS)} filament profiles generated and installed!")

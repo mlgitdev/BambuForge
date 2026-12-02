@@ -19,6 +19,7 @@
 | **Kingroon Silk PLA** | High-Luster Modified Silk PLA | `195 – 230 °C` | `40–45 °C / 4–6 h` | **`210 °C` / `60 °C`** | **`215 – 222 °C` / `55 °C`** | **`0.97`** | **`11.0 mm³/s`** | **`35 – 50 mm/s`** *(Strict)* | Metallic sheen figurines, cosmetic accents |
 | **Frucindra PETG** *(Black, 1 kg)* | Standard / Neat PETG (`1.75 ± 0.02 mm`) | `220 – 250 °C` / Bed `60 – 100 °C` | **`50–60 °C / 4–6 h`** *(Manual spec)* | **`235 °C` / `80 °C`** | **`242 °C` / `75 °C`** | **`0.95`** | **`13.0 mm³/s`** | `45 – 80 mm/s` | Watertight planters, drip saucers, protective cases, brackets |
 | **Vertexfil PETG Basic** *(Black, 1 kg)* | High-Flow PETG (`1.75 ± 0.02 mm`, ≤200 mm/s*) | `245 – 255 °C` / Bed `75 – 85 °C` | **`55–65 °C / 4–6 h`** *(`8–12 h` wet)* | **`245 °C` / `80 °C`** | **`250 °C` / `80 °C`** | **`0.95`** | **`16.0 mm³/s`** | `55 – 95 mm/s` | Fast mechanical housings, latches, sturdy outdoor cages |
+| **Kingroon PETG** *(SKU `C0377`–`C0398`)* | Standard / Fast PETG (`1.75 ± 0.02 mm`, MFI `20 g/10 min`, **AMS Ready**) | `230 – 250 °C` / Bed `70 – 90 °C` | **`50–65 °C / 8 h`** *(Kingroon spec `50 °C / 8 h`)* | **`240 °C` / `80 °C`** | **`245 °C` / `75 °C`** | **`0.95`** | **`14.5 mm³/s`** | `50 – 85 mm/s` | Everyday functional parts, planters, brackets, cases |
 | **Kingroon TPU 95A** *(SKU `C0468`)* | Flexible Elastomer TPU (`95A`, `1.75 ± 0.02 mm`, **Direct / External Spool ONLY**) | `200 – 230 °C` / Bed `50 – 70 °C` *(use `35 °C` + Glue Stick on PEI)* | **`65–70 °C / 6–8 h`** *(refresh `55–60 °C / 4–6 h`)* | **`222 °C` / `35 °C`** | **`225 °C` / `35 °C`** | **`1.00`** | **`3.6 mm³/s`** | **`25 – 35 mm/s`** *(Strict)* | Gaskets, bumpers, phone cases, vibration feet *(see [`TPU_P2S_VISUAL_GUIDE.md`](TPU_P2S_VISUAL_GUIDE.md))* |
 | **Bambu PETG HF** | High-Flow Polyethylene Terephthalate | `230 – 260 °C` | `65 °C / 8–12 h` | **`250 °C` / `70 °C`** | **`255 °C` / `70 °C`** | **`0.95`** | **`16.0 mm³/s`** | `80 – 120 mm/s` | Watertight irrigation saucers, chemical/UV resistance |
 | **Bambu ASA** | Acrylonitrile Styrene Acrylate | `240 – 270 °C` | `80 °C / 8–12 h` | **`260 °C` / `90 °C`** | **`265 °C` / `90 °C`** | **`0.96`** | **`12.0 mm³/s`** | `60 – 90 mm/s` | Direct outdoor sun, high heat resistance (`> 95 °C`) |
@@ -27,7 +28,7 @@
 
 ---
 
-## 2. Dedicated Process Profile Matrix (8 Filaments × 6 Layer Heights = 48 Profiles)
+## 2. Dedicated Process Profile Matrix (9 Filaments × 6 Layer Heights = 54 Profiles)
 
 Every profile is formatted as **`<layer_height> <Brand> <Type> @BBL P2S`**, pre-configured with speeds, accelerations, and shell thicknesses calibrated for that specific filament chemistry and layer resolution:
 
@@ -75,6 +76,12 @@ Every profile is formatted as **`<layer_height> <Brand> <Type> @BBL P2S`**, pre-
 | **`0.20mm Vertexfil PETG Basic @BBL P2S`** | `0.20 mm` | `90 mm/s` | `165 mm/s` | `180 mm/s` | `160 mm/s` | `90 mm/s` | `3,500 mm/s²` | `9,000 mm/s²` | `5` / `4` | Everyday fast PETG structural parts |
 | **`0.24mm Vertexfil PETG Basic @BBL P2S`** | `0.24 mm` | `95 mm/s` | `145 mm/s` | `150 mm/s` | `140 mm/s` | `100 mm/s` | `3,500 mm/s²` | `9,000 mm/s²` | `4` / `3` | Fast planters, structural trellis cages |
 | **`0.28mm Vertexfil PETG Basic @BBL P2S`** | `0.28 mm` | `85 mm/s` | `125 mm/s` | `130 mm/s` | `120 mm/s` | `100 mm/s` | `3,500 mm/s²` | `9,000 mm/s²` | `4` / `3` | **Max Throughput:** Heavy trays & pots |
+| **`0.08mm Kingroon PETG @BBL P2S`** | `0.08 mm` | `50 mm/s` | `100 mm/s` | `150 mm/s` | `115 mm/s` | `40 mm/s` | `2,000 mm/s²` | `5,500 mm/s²` | `9` / `7` | Fine PETG threads, micro-clips, seals |
+| **`0.12mm Kingroon PETG @BBL P2S`** | `0.12 mm` | `60 mm/s` | `125 mm/s` | `175 mm/s` | `135 mm/s` | `60 mm/s` | `2,400 mm/s²` | `6,500 mm/s²` | `7` / `5` | Precision housings, interlocking latches |
+| **`0.16mm Kingroon PETG @BBL P2S`** | `0.16 mm` | `70 mm/s` | `145 mm/s` | `180 mm/s` | `150 mm/s` | `80 mm/s` | `2,800 mm/s²` | `7,500 mm/s²` | `6` / `5` | Hinges, snap brackets, travel cases |
+| **`0.20mm Kingroon PETG @BBL P2S`** | `0.20 mm` | `80 mm/s` | `155 mm/s` | `165 mm/s` | `145 mm/s` | `90 mm/s` | `3,200 mm/s²` | `8,500 mm/s²` | `5` / `4` | Everyday durable functional prints |
+| **`0.24mm Kingroon PETG @BBL P2S`** | `0.24 mm` | `85 mm/s` | `135 mm/s` | `135 mm/s` | `130 mm/s` | `100 mm/s` | `3,200 mm/s²` | `8,500 mm/s²` | `4` / `3` | Watertight planters, saucers, cages |
+| **`0.28mm Kingroon PETG @BBL P2S`** | `0.28 mm` | `80 mm/s` | `115 mm/s` | `115 mm/s` | `110 mm/s` | `100 mm/s` | `3,200 mm/s²` | `8,500 mm/s²` | `4` / `3` | **Max Throughput:** Large bins & trays |
 | **`0.08mm Kingroon TPU 95A @BBL P2S`** | `0.08 mm` | `25 mm/s` | `35 mm/s` | `40 mm/s` | `35 mm/s` | `30 mm/s` | `800 mm/s²` | `1,500 mm/s²` | `9` / `7` | Ultra-smooth micro-gaskets, watch straps |
 | **`0.12mm Kingroon TPU 95A @BBL P2S`** | `0.12 mm` | `30 mm/s` | `40 mm/s` | `45 mm/s` | `40 mm/s` | `30 mm/s` | `1,000 mm/s²` | `1,800 mm/s²` | `7` / `5` | Detailed phone cases, soft tactile grips |
 | **`0.16mm Kingroon TPU 95A @BBL P2S`** | `0.16 mm` | `30 mm/s` | `40 mm/s` | `45 mm/s` | `40 mm/s` | `30 mm/s` | `1,000 mm/s²` | `2,000 mm/s²` | `6` / `5` | Waterproof seals, snap-on protective covers |
@@ -177,3 +184,13 @@ Every profile is formatted as **`<layer_height> <Brand> <Type> @BBL P2S`**, pre-
   * **Other Layers:** `225 °C` nozzle, `35 °C` bed, Cooling `100%` (Aux `70%`), Retraction **`0.4 mm` @ `20 mm/s`** (`15 mm/s` deretract) w/ Wipe `ON` & **Avoid Crossing Walls `ON`**.
 * **Volumetric Flow ($V_{max}$):** **`3.6 mm³/s`**, Flow Ratio **`1.00`** *(caps `0.20 mm` speed to `~43 mm/s`, safely inside Kingroon's `20–50 mm/s` range)*.
 * **Installed Presets:** `Kingroon TPU 95A @Bambu Lab P2S 0.4 nozzle` *(Custom Filament in `filament/base/`)* & `Kingroon TPU 95A 0.4` *(User Filament Preset)*.
+
+### I. Kingroon PETG *(SKU `C0377`–`C0398`, `1.75 ± 0.02 mm`)*
+* **Chemistry & Official Datasheet (`kingroon.com`):** Polyethylene Terephthalate Glycol (`1.75 ± 0.02 mm`), Density **`1.26 g/cm³`**, Melt Flow Index (MFI) **`20 g/10 min`** (`250 °C / 2.16 kg`), Heat Distortion Temp **`62 °C`** (`0.45 MPa`), Izod Impact **`4.7 kJ/m²`**, Tensile **`≥ 50 MPa`**, Bending **`65 MPa`**, Flexural Modulus **`1,078 MPa`**.
+* **AMS Compatibility:** **100% AMS / AMS 2 Pro compatible** *(standard rigid PETG)*.
+* **Rated Specs & Drying:** Nozzle **`230 – 250 °C`**, Bed **`70 – 90 °C`**. Dry at **`50 °C` for `8 h`** per Kingroon spec *(up to `55 – 65 °C / 8 h` in AMS 2 Pro or filament dryer if saturated)*; store sealed with desiccant after use.
+* **Thermal & Cooling Sweet Spot (Bambu Lab P2S, `0.4 mm` Textured PEI):**
+  * **First Layer:** `240 °C` nozzle, `80 °C` bed, Cooling Fan `OFF` (layers 1–3).
+  * **Other Layers:** `245 °C` nozzle, `75 °C` bed, Cooling `30 – 65%`, Overhang Fan `70%`, Retraction `0.4 mm` w/ Wipe `ON`.
+* **Volumetric Flow ($V_{max}$):** **`14.5 mm³/s`**, Flow Ratio **`0.95`**.
+* **Installed Presets:** `Kingroon PETG @Bambu Lab P2S 0.4 nozzle` *(Custom Filament in `filament/base/`)* & `Kingroon PETG 0.4` *(User Filament Preset)*.

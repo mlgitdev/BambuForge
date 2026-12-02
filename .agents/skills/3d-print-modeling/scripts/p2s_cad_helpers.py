@@ -31,6 +31,8 @@ import numpy as np
 import trimesh
 from build123d import (
     Align,
+    Axis,
+    Box,
     BuildPart,
     BuildSketch,
     Circle,
@@ -43,9 +45,11 @@ from build123d import (
     Plane,
     Polygon,
     Rectangle,
+    chamfer,
     export_step,
     export_stl,
     extrude,
+    loft,
 )
 
 # Default 6-Color Architectural Planter Palette (Hex RGB + RGBA)
@@ -258,6 +262,119 @@ def make_sacrificial_counterbore(
                 align=(Align.CENTER, Align.CENTER, Align.MIN),
             )
     return cb.part
+
+
+def _d_profile_pin_face(radius: float, x_pos: float, z_axis: float = 0.90):
+    """Support-free 45-deg flat-bottom D-profile cross-section for horizontal lay-down snap pins."""
+    pts = []
+    n_arc = 20
+    for i in range(n_arc + 1):
+        ang = math.radians(180.0 * i / n_arc)
+        pts.append((radius * math.cos(ang), z_axis + radius * math.sin(ang)))
+    half_flat = max(0.12, radius - z_axis)
+    pts.append((-half_flat, 0.0))
+    pts.append((+half_flat, 0.0))
+    with BuildSketch(Plane.YZ.offset(x_pos)) as sk:
+        Polygon(*pts, align=None)
+    return sk.sketch.faces()[0]
+
+
+def build_toolless_snap_pin_and_ring(
+    l_knuckle_span: float,
+    shaft_dia: float = 2.75,
+    head_dia: float = 5.20,
+    head_h: float = 1.92,
+    barb_dia: float = 3.16,
+    slot_w: float = 0.75,
+    knuckle_clearance: float = 0.40,
+    ring_seat_len: float = 2.00,
+    ring_h: float = 1.92,
+    ring_inner_bore: float = 2.85,
+    ring_counterbore_dia: float = 3.28,
+    ring_counterbore_depth: float = 0.72,
+) -> Dict[str, Part]:
+    """
+    Standard toolless 3D-printable hinge/latch pin + push-on snap retaining ring ("collar")
+    for Bambu Lab P2S (0.00% overhang, 5x axial filament shear strength).
+
+    The pin shaft automatically extends `+knuckle_clearance + ring_seat_len` (+2.60 mm default)
+    beyond `l_knuckle_span` so the matching counterbored snap retaining ring seats freely on
+    the flat landing zone and locks positively behind the split cantilever barb.
+
+    Returns dict with keys:
+      - `pin_print`: flat-bottom D-profile pin centered on XY at Z = 0 for bed printing
+      - `pin_axis_x`: pin starting at X = 0 (outer head face), shaft axis along +X at Z = 0.90 mm
+      - `ring_print`: flat counterbored retaining ring centered on XY at Z = 0 (counterbore +Z)
+      - `ring_axis_x`: ring rotated +90 deg around Y (flat face at X = 0, counterbore facing +X)
+    """
+    r_shaft = shaft_dia / 2.0
+    r_head = head_dia / 2.0
+    r_barb = barb_dia / 2.0
+    r_pilot = 0.90
+    z_axis = 0.90
+    l_grip = l_knuckle_span + knuckle_clearance + ring_seat_len
+
+    x0 = 0.0
+    x1 = head_h
+    x2 = x1 + l_grip
+    x3 = x2 + 0.50
+    x4 = x3 + 1.50
+    x5 = x4 + 0.70
+
+    head = loft([_d_profile_pin_face(r_head, x0, z_axis), _d_profile_pin_face(r_head, x1, z_axis)], ruled=True)
+    shaft = loft([_d_profile_pin_face(r_shaft, x1, z_axis), _d_profile_pin_face(r_shaft, x2, z_axis)], ruled=True)
+    barb_up = loft([_d_profile_pin_face(r_shaft, x2, z_axis), _d_profile_pin_face(r_barb, x3, z_axis)], ruled=True)
+    barb_dn = loft([_d_profile_pin_face(r_barb, x3, z_axis), _d_profile_pin_face(r_pilot, x4, z_axis)], ruled=True)
+    pilot = loft([_d_profile_pin_face(r_pilot, x4, z_axis), _d_profile_pin_face(r_pilot - 0.12, x5, z_axis)], ruled=True)
+
+    pin_full = head + shaft + barb_up + barb_dn + pilot
+    slot_cut = Box(5.8, slot_w, 6.0, align=(Align.MAX, Align.CENTER, Align.MIN)).translate((x5 + 0.2, 0.0, -0.5))
+    pin_axis_x = pin_full - slot_cut
+    bb = pin_axis_x.bounding_box()
+    pin_print = pin_axis_x.translate((
+        -(bb.min.X + bb.max.X) / 2.0,
+        -(bb.min.Y + bb.max.Y) / 2.0,
+        -bb.min.Z,
+    ))
+
+    with BuildPart() as bp_ring:
+        with BuildSketch(Plane.XY):
+            Circle(radius=head_dia / 2.0)
+            Circle(radius=ring_inner_bore / 2.0, mode=Mode.SUBTRACT)
+        extrude(amount=ring_h)
+    ring = bp_ring.part - Cylinder(
+        radius=ring_counterbore_dia / 2.0,
+        height=ring_counterbore_depth + 0.5,
+        align=(Align.CENTER, Align.CENTER, Align.MIN),
+    ).translate((0.0, 0.0, ring_h - ring_counterbore_depth))
+    bot_outer = [e for e in ring.faces().sort_by(Axis.Z)[0].edges() if e.bounding_box().size.X > head_dia * 0.8]
+    top_outer = [e for e in ring.faces().sort_by(Axis.Z)[-1].edges() if e.bounding_box().size.X > head_dia * 0.8]
+    if bot_outer:
+        ring = chamfer(bot_outer, length=0.24)
+    if top_outer:
+        ring = chamfer(top_outer, length=0.24)
+
+    return {
+        "pin_print": pin_print,
+        "pin_axis_x": pin_axis_x,
+        "ring_print": ring,
+        "ring_axis_x": ring.rotate(Axis.Y, 90.0),
+    }
+
+
+def verify_pin_ring_retention(pin_asm: Part, ring_asm: Part, label: str = "Pin+Ring") -> float:
+    """Asserts 0.000000 mm^3 rest collision and > 0.15 mm^3 positive axial pull-off lock bite over the split barb."""
+    it_rest = pin_asm & ring_asm
+    v_rest = float(it_rest.volume) if it_rest is not None else 0.0
+    if v_rest > 1e-4:
+        raise RuntimeError(f"PIN+RING REST COLLISION ({label}): {v_rest:.6f} mm^3")
+    v_pull = 0.0
+    for dx in (1.20, 1.50, 1.80, 2.10):
+        it_pull = pin_asm & ring_asm.translate((dx, 0.0, 0.0))
+        v_pull = max(v_pull, float(it_pull.volume) if it_pull is not None else 0.0)
+    if v_pull < 0.15:
+        raise RuntimeError(f"PIN+RING RETENTION BITE TOO WEAK ({label}): {v_pull:.4f} mm^3 < 0.15 mm^3")
+    return v_pull
 
 
 def render_shaded_previews(
