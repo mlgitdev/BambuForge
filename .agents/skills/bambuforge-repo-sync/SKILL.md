@@ -21,7 +21,8 @@ Activate this workflow automatically whenever:
 1. **Self-Learning CAD Promotion:** The `self-learning-cad` skill updates `AGENTS.md` or design rules (`fdm-design-principles.md`).
 2. **Tool / Skill Upgrades:** A script or instruction inside `.agents/skills/` is added, fixed, or enhanced.
 3. **Architecture / SDD Updates:** The Spec-Driven Design document or system prompt is revised.
-4. **Release Preparation:** Bumping the version (`VERSION`) and packaging release distribution archives (`.zip` and `.tar.gz`).
+4. **Filaments & Bambu Studio Profiles:** Any filament catalog (`FILAMENTS.md`, `SPEED_TUNING_GUIDE.md`, visual guides) or Bambu Studio filament/process profile under `profiles/` and `scripts/` is added or updated — calibrated filaments and Bambu Studio profiles are first-class public assets in `BambuForge` (sanitized of local user paths and numeric Bambu user IDs).
+5. **Release Preparation:** Bumping the version (`VERSION`) and packaging release distribution archives (`.zip` and `.tar.gz`).
 
 ---
 

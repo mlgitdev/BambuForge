@@ -97,6 +97,10 @@ All models created in this workspace **must** be engineered to print with **zero
    * Keep unsupported horizontal bridges **`<= 15 mm`** for functional accuracy (`<= 25 mm` cosmetic max on P2S). For wider spans, arch or chamfer the ceiling at `45°`.
 6. **Print Orientation (`Z = 0` Ready):**
    * Always export models pre-oriented in their optimal print orientation sitting flat on `Z = 0` (`min_z = 0.0`), centered in X/Y.
+7. **Toolless Hinge & Latch Pins + Snap Retaining Rings ("Collars") — Mandatory Default Unless Requested Otherwise:**
+   * For **every toolless box, clamshell, hinged lid, flip-leaf, or pivoting latch design** (unless the user explicitly requests metal screws/bolts or a different fastener), **NEVER** use bare barb-only pins that rely solely on a tiny barb catching against a knuckle edge.
+   * Always pair **extended horizontal flat-bottom D-profile Snap Pins** (`Ø 2.75 mm` shaft inside `Ø 3.00–3.10 mm` teardrop bores, `Ø 5.20 mm × 1.92 mm` flanged head, **`+2.40 mm` extra shaft length past the outer knuckle** = `0.40 mm` rotational clearance + `2.00 mm` flat ring landing seat, `Ø 3.16 mm` split cantilever barb with `0.75 mm` flex slot, printed flat on `Z = 0` for `5×` axial shear strength and `0.0%` overhang) with **matching push-on counterbored Snap Retaining Rings ("Collars")** (`Ø 5.20 mm` OD, `1.92 mm` height, `Ø 2.85 mm` inner bore, `Ø 3.28 × 0.72 mm` upward counterbore recess, `0.0%` overhang).
+   * Always include **`1` retaining ring per active pin plus spares** neatly laid out alongside the pins on the `.3mf` plate (`4` walls, `100%` infill), include the rings in the assembled `.step` & interactive 3D viewer, and programmatically verify **`0.000000 mm³`** resting collision plus **positive axial pull-off lock bite** (`verify_pin_ring_retention()`). Use `build_toolless_snap_pin_and_ring()` from `.agents/skills/3d-print-modeling/scripts/p2s_cad_helpers.py`.
 
 ---
 

@@ -2,7 +2,7 @@
 
 > **Target Printer:** Bambu Lab P2S (`0.4 mm` Hardened Steel Nozzle)  
 > **Slicer:** Bambu Studio / OrcaSlicer  
-> **Filaments Covered:** UJOYBIO Elite PLA+, Kingroon PLA Basic, Kingroon PLA Matte, Inslogic Tri-Color Silk PLA, Kingroon Silk PLA, Frucindra PETG, Vertexfil PETG Basic, Kingroon TPU 95A.  
+> **Filaments Covered:** UJOYBIO Elite PLA+, Kingroon PLA Basic, Kingroon PLA Matte, Inslogic Tri-Color Silk PLA, Kingroon Silk PLA, Frucindra PETG, Vertexfil PETG Basic, Kingroon PETG, Kingroon TPU 95A.  
 > **Purpose:** Progressive speed calibration matrix with interactive test logging columns for post-print evaluation, failure diagnosis, and permanent profile optimization.
 
 ---
@@ -49,17 +49,17 @@ Use this table to record settings and results as you dial in your printer.
 
 ## 3. Dedicated Process Profile Matrix (Installed in Bambu Studio)
 
-You can select any of the **48 custom-calibrated process profiles** directly from Bambu Studio's **Process** dropdown. They follow the naming pattern:
+You can select any of the **54 custom-calibrated process profiles** directly from Bambu Studio's **Process** dropdown. They follow the naming pattern:
 `"<layer_height> <Brand> <Type> @BBL P2S"`
 
-| Layer Height | UjoyBio PLA Plus | Kingroon PLA Basic | Kingroon PLA Matte | Inslogic Tri-Color Silk | Kingroon Silk PLA | Frucindra PETG | Vertexfil PETG Basic | Kingroon TPU 95A |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **0.08 mm** | `0.08mm UjoyBio PLA Plus @BBL P2S` | `0.08mm Kingroon PLA Basic @BBL P2S` | `0.08mm Kingroon PLA Matte @BBL P2S` | `0.08mm Inslogic Tri-Color Silk PLA @BBL P2S` | `0.08mm Kingroon Silk PLA @BBL P2S` | `0.08mm Frucindra PETG @BBL P2S` | `0.08mm Vertexfil PETG Basic @BBL P2S` | `0.08mm Kingroon TPU 95A @BBL P2S` |
-| **0.12 mm** | `0.12mm UjoyBio PLA Plus @BBL P2S` | `0.12mm Kingroon PLA Basic @BBL P2S` | `0.12mm Kingroon PLA Matte @BBL P2S` | `0.12mm Inslogic Tri-Color Silk PLA @BBL P2S` | `0.12mm Kingroon Silk PLA @BBL P2S` | `0.12mm Frucindra PETG @BBL P2S` | `0.12mm Vertexfil PETG Basic @BBL P2S` | `0.12mm Kingroon TPU 95A @BBL P2S` |
-| **0.16 mm** | `0.16mm UjoyBio PLA Plus @BBL P2S` | `0.16mm Kingroon PLA Basic @BBL P2S` | `0.16mm Kingroon PLA Matte @BBL P2S` | `0.16mm Inslogic Tri-Color Silk PLA @BBL P2S` | `0.16mm Kingroon Silk PLA @BBL P2S` | `0.16mm Frucindra PETG @BBL P2S` | `0.16mm Vertexfil PETG Basic @BBL P2S` | `0.16mm Kingroon TPU 95A @BBL P2S` |
-| **0.20 mm** | `0.20mm UjoyBio PLA Plus @BBL P2S` | `0.20mm Kingroon PLA Basic @BBL P2S` | `0.20mm Kingroon PLA Matte @BBL P2S` | `0.20mm Inslogic Tri-Color Silk PLA @BBL P2S` | `0.20mm Kingroon Silk PLA @BBL P2S` | `0.20mm Frucindra PETG @BBL P2S` | `0.20mm Vertexfil PETG Basic @BBL P2S` | `0.20mm Kingroon TPU 95A @BBL P2S` |
-| **0.24 mm** | `0.24mm UjoyBio PLA Plus @BBL P2S` | `0.24mm Kingroon PLA Basic @BBL P2S` | `0.24mm Kingroon PLA Matte @BBL P2S` | `0.24mm Inslogic Tri-Color Silk PLA @BBL P2S` | `0.24mm Kingroon Silk PLA @BBL P2S` | `0.24mm Frucindra PETG @BBL P2S` | `0.24mm Vertexfil PETG Basic @BBL P2S` | `0.24mm Kingroon TPU 95A @BBL P2S` |
-| **0.28 mm** | `0.28mm UjoyBio PLA Plus @BBL P2S` | `0.28mm Kingroon PLA Basic @BBL P2S` | `0.28mm Kingroon PLA Matte @BBL P2S` | `0.28mm Inslogic Tri-Color Silk PLA @BBL P2S` | `0.28mm Kingroon Silk PLA @BBL P2S` | `0.28mm Frucindra PETG @BBL P2S` | `0.28mm Vertexfil PETG Basic @BBL P2S` | `0.28mm Kingroon TPU 95A @BBL P2S` |
+| Layer Height | UjoyBio PLA Plus | Kingroon PLA Basic | Kingroon PLA Matte | Inslogic Tri-Color Silk | Kingroon Silk PLA | Frucindra PETG | Vertexfil PETG Basic | Kingroon PETG | Kingroon TPU 95A |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **0.08 mm** | `0.08mm UjoyBio PLA Plus @BBL P2S` | `0.08mm Kingroon PLA Basic @BBL P2S` | `0.08mm Kingroon PLA Matte @BBL P2S` | `0.08mm Inslogic Tri-Color Silk PLA @BBL P2S` | `0.08mm Kingroon Silk PLA @BBL P2S` | `0.08mm Frucindra PETG @BBL P2S` | `0.08mm Vertexfil PETG Basic @BBL P2S` | `0.08mm Kingroon PETG @BBL P2S` | `0.08mm Kingroon TPU 95A @BBL P2S` |
+| **0.12 mm** | `0.12mm UjoyBio PLA Plus @BBL P2S` | `0.12mm Kingroon PLA Basic @BBL P2S` | `0.12mm Kingroon PLA Matte @BBL P2S` | `0.12mm Inslogic Tri-Color Silk PLA @BBL P2S` | `0.12mm Kingroon Silk PLA @BBL P2S` | `0.12mm Frucindra PETG @BBL P2S` | `0.12mm Vertexfil PETG Basic @BBL P2S` | `0.12mm Kingroon PETG @BBL P2S` | `0.12mm Kingroon TPU 95A @BBL P2S` |
+| **0.16 mm** | `0.16mm UjoyBio PLA Plus @BBL P2S` | `0.16mm Kingroon PLA Basic @BBL P2S` | `0.16mm Kingroon PLA Matte @BBL P2S` | `0.16mm Inslogic Tri-Color Silk PLA @BBL P2S` | `0.16mm Kingroon Silk PLA @BBL P2S` | `0.16mm Frucindra PETG @BBL P2S` | `0.16mm Vertexfil PETG Basic @BBL P2S` | `0.16mm Kingroon PETG @BBL P2S` | `0.16mm Kingroon TPU 95A @BBL P2S` |
+| **0.20 mm** | `0.20mm UjoyBio PLA Plus @BBL P2S` | `0.20mm Kingroon PLA Basic @BBL P2S` | `0.20mm Kingroon PLA Matte @BBL P2S` | `0.20mm Inslogic Tri-Color Silk PLA @BBL P2S` | `0.20mm Kingroon Silk PLA @BBL P2S` | `0.20mm Frucindra PETG @BBL P2S` | `0.20mm Vertexfil PETG Basic @BBL P2S` | `0.20mm Kingroon PETG @BBL P2S` | `0.20mm Kingroon TPU 95A @BBL P2S` |
+| **0.24 mm** | `0.24mm UjoyBio PLA Plus @BBL P2S` | `0.24mm Kingroon PLA Basic @BBL P2S` | `0.24mm Kingroon PLA Matte @BBL P2S` | `0.24mm Inslogic Tri-Color Silk PLA @BBL P2S` | `0.24mm Kingroon Silk PLA @BBL P2S` | `0.24mm Frucindra PETG @BBL P2S` | `0.24mm Vertexfil PETG Basic @BBL P2S` | `0.24mm Kingroon PETG @BBL P2S` | `0.24mm Kingroon TPU 95A @BBL P2S` |
+| **0.28 mm** | `0.28mm UjoyBio PLA Plus @BBL P2S` | `0.28mm Kingroon PLA Basic @BBL P2S` | `0.28mm Kingroon PLA Matte @BBL P2S` | `0.28mm Inslogic Tri-Color Silk PLA @BBL P2S` | `0.28mm Kingroon Silk PLA @BBL P2S` | `0.28mm Frucindra PETG @BBL P2S` | `0.28mm Vertexfil PETG Basic @BBL P2S` | `0.28mm Kingroon PETG @BBL P2S` | `0.28mm Kingroon TPU 95A @BBL P2S` |
 
 ---
 
@@ -143,6 +143,16 @@ You can select any of the **48 custom-calibrated process profiles** directly fro
   * **Bed Temp:** **`35 °C`** Textured PEI (+ Glue Stick release barrier!)
   * **Retraction & Travel:** `0.4 mm` @ `20 mm/s` (`15 mm/s` deretract), Wipe `ON`, **Avoid Crossing Walls `ON`**
   * **Fan:** `0%` Layer 1 -> `100%` (Aux `70%`)
+
+### Card I: Kingroon PETG (`SKU C0377`–`C0398`)
+* **Optimal Flow Sweet Spot:** **`12.5 – 14.5 mm³/s`** (`14.5 mm³/s` max cap; MFI `20 g/10 min` @ `250 °C`, Density `1.26 g/cm³`, **AMS Ready**)
+* **Drying:** **`50 – 65 °C` for `8 h`** (`50 °C / 8 h` per Kingroon spec; store sealed with desiccant).
+* **Speed & Thermal Recommendation:**
+  * **Outer Wall:** `50 – 85 mm/s` (`2,000 – 3,200 mm/s²` accel)
+  * **Inner Wall / Infill:** `100 – 180 mm/s` (`5,500 – 8,500 mm/s²` accel)
+  * **Nozzle Temp:** `240 °C` (1st layer) / `245 °C` (others; rated `230–250 °C`)
+  * **Bed Temp:** `80 °C` (1st layer) / `75 °C` (others; rated `70–90 °C`)
+  * **Retraction & Fan:** `0.4 mm` w/ Wipe `ON`, Fan `0%` first 3 layers -> `30 – 65%` (`70%` overhangs)
 
 ---
 

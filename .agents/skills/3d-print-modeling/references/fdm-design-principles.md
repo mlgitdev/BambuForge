@@ -197,3 +197,31 @@ When engineering enclosures, faceplates, signage, or flush multi-color inlays ac
    - **PEI Release Layer & Flow Ceiling:** Print `95A` TPU at `222 / 225 °C` nozzle, **`35 °C` Textured PEI with Glue Stick as a release barrier** (never `> 50 °C` bare PEI), Flow `1.00`, **$V_{max} = 3.6\text{ mm}^3/\text{s}$** (`25–45 mm/s` linear speeds), Retraction `0.4 mm @ 20 mm/s` + Wipe `ON`, **Avoid Crossing Walls `ON`**, and dry **`65–70 °C` for `6–8 h`**. Always use the printer's **Unload** command rather than yanking warm filament manually.
    - **Filament Profile & Catalog Hygiene Rule:** When cataloging filaments, profiles, and visual guides, record only **brand, filament type/grade, SKU (e.g., `Kingroon TPU 95A`, SKU `C0468`), and technical printing specs** (temperatures, drying, flow, retraction, bed prep, feeding). Never clutter profiles, tables, or reference cards with store/listing packaging details (`10KG`, `10 × 1 kg bundle`, warehouse region `US/EU`, or color-specific purchase variants).
 
+---
+
+## 11. Toolless Hinge & Latch Pins + Push-On Snap Retaining Rings ("Collars") Standard
+
+Unless the user explicitly requests screws, threaded rods, or a different fastener, **all toolless 3D-printed hinged boxes, clamshell lids, flip-leaves, and pivoting latches MUST use the Extended Snap-Pin + Push-On Retaining Ring ("Collar") architecture** (implemented in `p2s_cad_helpers.build_toolless_snap_pin_and_ring()`):
+
+1. **Why Bare Barb-Only Pins Fail vs. Pin + Snap Retaining Ring:**
+   - Relying solely on a tiny `0.15 mm` radial barb to catch directly against an outer hinge knuckle bore edge invites wear and accidental pull-back through the `Ø 3.00–3.10 mm` bore.
+   - Extending the pin shaft past the outer knuckle by a dedicated **`+2.40 mm` flat landing seat** and snapping a matching **counterbored retaining ring (`Ø 5.20 mm` OD)** over the split barb locks the pin mechanically between two symmetrical `Ø 5.20 mm` flanges (head on entry side, snap collar on exit side) with zero metal hardware.
+
+2. **Calibrated Geometry & Tolerances (`0.4 mm` Nozzle, `0.20 / 0.24 mm` Layer Height):**
+   - **Knuckle Through-Bore:** `Ø 3.00–3.10 mm` horizontal teardrop bore (`45°` roof, `0.0%` overhang).
+   - **Pin Shaft:** `Ø 2.75 mm` (`0.25–0.35 mm` total diametral clearance for effortless rotation).
+   - **Flanged Entry Head:** `Ø 5.20 mm × 1.92 mm` (`8 × 0.24 mm`), resting flush against the outer left knuckle (`0.20 mm` axial play).
+   - **Mandatory Extra Shaft Length Past Outer Knuckle:**
+     $$L_{\text{grip}} = L_{\text{knuckle\_span}} + 0.40\text{ mm (axial play)} + 2.00\text{ mm (flat ring landing seat)} = L_{\text{knuckle\_span}} + 2.40\text{ mm}$$
+   - **Split Cantilever Barb & Pilot Tip:** Flares `Ø 2.75 → Ø 3.16 mm` over `0.50 mm`, tapers `Ø 3.16 → Ø 1.80 mm` over `1.50 mm`, plus `0.70 mm` rounded pilot nose (`+5.10 mm` total protrusion beyond the outer knuckle); bisected by a `0.75 mm × 5.80 mm` flex relief slot so the two prongs compress cleanly through both the knuckle bore and retaining ring.
+   - **Print Orientation (`0.0%` Overhang, `5×` Axial Shear Strength):** Print flat horizontally at `Z = 0.00 mm` using a `45°` D-profile flat-bottom cross-section (`z_axis = 0.90 mm`) so continuous extruded filaments run along the full pin axis.
+   - **Matching Push-On Snap Retaining Ring ("Collar"):**
+     - `OD = Ø 5.20 mm` (matches the pin flanged head), `H = 1.92 mm` (`8 × 0.24 mm`), `0.24 mm` `45°` outer chamfers.
+     - Inner retention bore `Ø 2.85 mm` (`+0.10 mm` over `Ø 2.75 mm` shaft; positively blocks `Ø 3.16 mm` barb).
+     - Upward-opening top counterbore detent recess **`Ø 3.28 mm × 0.72 mm`** (`3 × 0.24 mm`, prints flat at `Z = 0` with **`0.0%` overhang**). Assembled flat-face inward against the outer knuckle, counterbore outward toward the barb.
+
+3. **Mandatory `.3mf` Plate Parity & Programmatic Verification:**
+   - Ship **`1` Snap Retaining Ring per active pin PLUS at least `1` spare ring** laid out beside their matching pins on the `.3mf` plate (`4` walls, `100%` infill).
+   - Include every assembled pin AND retaining ring in the assembled `.step` export and interactive HTML 3D viewer.
+   - Run `verify_pin_ring_retention(pin_asm, ring_asm)` asserting **`0.000000 mm³`** resting collision AND positive **`> 0.15 mm³`** axial interference when pulling the ring outward over the barb.
+
