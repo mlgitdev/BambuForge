@@ -1,0 +1,103 @@
+{
+    "from": "User",
+    "inherits": "Bambu PLA Translucent @BBL P2S 0.4 nozzle",
+    "name": "SUNLU PLA+ Transparent 0.4",
+    "filament_settings_id": [
+        "SUNLU PLA+ Transparent 0.4"
+    ],
+    "nozzle_temperature": [
+        "218",
+        "nil",
+        "nil"
+    ],
+    "nozzle_temperature_initial_layer": [
+        "212",
+        "nil",
+        "nil"
+    ],
+    "textured_plate_temp": [
+        "55",
+        "nil",
+        "nil"
+    ],
+    "textured_plate_temp_initial_layer": [
+        "60",
+        "nil",
+        "nil"
+    ],
+    "filament_flow_ratio": [
+        "0.99"
+    ],
+    "filament_max_volumetric_speed": [
+        "13.0",
+        "nil",
+        "nil"
+    ],
+    "fan_min_speed": [
+        "40"
+    ],
+    "fan_max_speed": [
+        "60"
+    ],
+    "close_fan_the_first_x_layers": [
+        "2"
+    ],
+    "compatible_printers": [
+        "Bambu Lab P2S 0.4 nozzle"
+    ],
+    "version": "2.6.0.5",
+    "filament_dev_ams_drying_temperature": [
+        "50",
+        "50",
+        "50",
+        "50",
+        "50",
+        "50",
+        "50",
+        "50"
+    ],
+    "filament_dev_ams_drying_time": [
+        "6",
+        "6",
+        "6",
+        "6",
+        "6",
+        "6",
+        "6",
+        "6"
+    ],
+    "filament_vendor": [
+        "SUNLU"
+    ],
+    "filament_density": [
+        "1.24"
+    ],
+    "filament_type": [
+        "PLA"
+    ],
+    "nozzle_temperature_range_low": [
+        "195"
+    ],
+    "nozzle_temperature_range_high": [
+        "220"
+    ],
+    "additional_cooling_fan_speed": [
+        "0"
+    ],
+    "overhang_fan_speed": [
+        "80"
+    ],
+    "eng_plate_temp": [
+        "55"
+    ],
+    "eng_plate_temp_initial_layer": [
+        "60"
+    ],
+    "hot_plate_temp": [
+        "55"
+    ],
+    "hot_plate_temp_initial_layer": [
+        "60"
+    ],
+    "filament_notes": "SUNLU PLA+ Transparent (ASIN B0F42V48RM, SKU 01660409A, 1.75 +/- 0.02 mm). Spool spec: 195-205 C @ 50-100 mm/s, 205-220 C @ 100-200 mm/s, Bed 50-60 C, Spool temp resistance <70 C. Dry 45-55 C for 6-8h (never >55 C). Low wall cooling + slower outer wall for clarity."
+}

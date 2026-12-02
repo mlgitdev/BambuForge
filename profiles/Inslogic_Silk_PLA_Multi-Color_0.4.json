@@ -1,0 +1,97 @@
+{
+    "from": "User",
+    "inherits": "Generic PLA Silk @BBL P2S",
+    "name": "Inslogic Silk PLA Multi-Color 0.4",
+    "filament_settings_id": [
+        "Inslogic Silk PLA Multi-Color 0.4"
+    ],
+    "nozzle_temperature": [
+        "222",
+        "nil",
+        "nil"
+    ],
+    "nozzle_temperature_initial_layer": [
+        "210",
+        "nil",
+        "nil"
+    ],
+    "textured_plate_temp": [
+        "55",
+        "nil",
+        "nil"
+    ],
+    "textured_plate_temp_initial_layer": [
+        "60",
+        "nil",
+        "nil"
+    ],
+    "filament_flow_ratio": [
+        "0.97"
+    ],
+    "filament_max_volumetric_speed": [
+        "12.0",
+        "nil",
+        "nil"
+    ],
+    "fan_min_speed": [
+        "100"
+    ],
+    "fan_max_speed": [
+        "100"
+    ],
+    "close_fan_the_first_x_layers": [
+        "3"
+    ],
+    "compatible_printers": [
+        "Bambu Lab P2S 0.4 nozzle"
+    ],
+    "version": "2.6.0.5",
+    "filament_dev_ams_drying_temperature": [
+        "55",
+        "55",
+        "55",
+        "55",
+        "55",
+        "55",
+        "55",
+        "55"
+    ],
+    "filament_dev_ams_drying_time": [
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4",
+        "4"
+    ],
+    "filament_vendor": [
+        "Inslogic"
+    ],
+    "filament_density": [
+        "1.25"
+    ],
+    "filament_type": [
+        "PLA"
+    ],
+    "nozzle_temperature_range_low": [
+        "205"
+    ],
+    "nozzle_temperature_range_high": [
+        "230"
+    ],
+    "eng_plate_temp": [
+        "55"
+    ],
+    "eng_plate_temp_initial_layer": [
+        "60"
+    ],
+    "hot_plate_temp": [
+        "55"
+    ],
+    "hot_plate_temp_initial_layer": [
+        "60"
+    ],
+    "filament_notes": "Inslogic Silk PLA Multi-Color (Dual-Color & Tri-Color, ASIN B0DZHHG3NB / B0DZHK82YC, 1.75 +/- 0.02 mm). Box spec: 205-215 C @ 50-100 mm/s, 215-230 C @ 100-200 mm/s, Bed 50-60 C. Density 1.25 g/cm3. Dry 55 C for 4h. Lock outer wall 40-55 mm/s for mirror luster."
+}
