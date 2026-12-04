@@ -100,13 +100,18 @@ Whenever packing multiple trays/modules and multi-color AMS sub-parts into a sin
 12. **Bambu Studio & Cloud-Slicer Multi-Color Prime Tower / Bed-Plate Parity:**
    * Every multi-plate `.3mf` should pass local Bambu Studio CLI slicing (`bambu-studio.exe --slice <plate>` returning `rc = 0` on every plate) before distribution.
    * Verify `curr_bed_type` has non-zero bed temperature for every filament slot (e.g., `"Textured PEI Plate"` for PETG/PLA/ASA — never `"Cool Plate"` with PETG HF, which fails slicing with `Filaments are not compatible with the plate type`).
-   * On large parts (`>= 235 mm` on a `256 mm` bed), explicitly set `brim_type = "no_brim"`, `brim_width = "0"`, and `skirt_loops = "0"` so G-code never exceeds `[0, 256]`.
+   * On large **solid full-bottom** parts (`>= 235 mm` on a `256 mm` bed), explicitly set `brim_type = "no_brim"`, `brim_width = "0"`, and `skirt_loops = "0"` so G-code never exceeds `[0, 256]`. *(Exception: large **hollow rings / narrow rims** in PLA-family filaments MUST use an **Inner Brim** or **Outer & Inner Brim** per Item 14 below!)*
    * On **multi-color plates**, keep `enable_prime_tower = "1"`, shift large multi-color objects to open a `>= 55 mm` collision-free strip (e.g., `Y = 100 mm` for a `190 mm` deep model), and position `wipe_tower_x/y` cleanly inside that open strip (e.g., `(185, 205)` with `prime_tower_width = "35"`) so strict cloud/local slicers never report prime-tower collisions.
 13. **Mandatory Zero-Support & Zero-Floating-Island G-Code Gate (No Bypasses Allowed):**
    * **Never bypass `analyze.py` `overall_pass` on Plate 1 / hero bodies** by silently turning on `enable_support = 1` instead of fixing the geometry.
    * Every exported part must verify **`connected_components == 1`** (zero floating or detached sub-meshes), **`is_watertight_manifold == True`**, and **`overhang_gt_60deg_area_mm2 < 60.0`** (`< 25.0 mm²` strict target for sculpted parts).
    * During live `bambu-studio.exe --slice` verification, assert **`0` `;TYPE:Support` lines** in the generated `.gcode` and **`0` `"floating"` / `"unsupported overhang"` warnings** in Bambu Studio CLI output across every plate whenever the design is required to be support-free.
    * For hollow watertight vessels with angled side-wall bores (watering cans, tanks, planters), also verify `volume(solid_floor_disk - vessel_body) == 0.000000 mm³` and inspect a top-down interior + bottom-face render to confirm zero floor gouging or puncture.
+14. **Mandatory Brim Packaging & Guide Callout for PLA-Family Hollow Rings & Narrow Rims (`.3mf` + `ASSEMBLY_GUIDE.md`):**
+   * Whenever a `.3mf` plate contains a **hollow ring, open-center collar, crown, riser rim, or narrow-footprint part** (`Z = 0` wall width `<= 8 mm` or open-center ring `OD >= 100 mm`) configured for **PLA-family filaments (Silk PLA, PLA Basic, PLA Matte, PLA+)**:
+     * **Pre-enable brim directly in `.3mf` (`model_settings.config` / `project_settings.config`):** Set `brim_type = "outer_and_inner"`, `brim_width = "8"` (`5–8 mm`), `brim_object_gap = "0.1"` whenever `OD + 2 × brim_width <= 252 mm` (or `brim_type = "inner_only"`, `brim_width = "8"` if `OD > 236 mm` so outer G-code stays cleanly inside `[0, 256]`), and verify live CLI `--slice` passes cleanly with `rc = 0`.
+     * **First-Layer Adhesion Guardrails:** Pre-configure `initial_layer_speed = "25"` (`20–25 mm/s`), `initial_layer_line_width = "0.55"`, `close_fan_the_first_x_layers = "4"`, `additional_cooling_fan_speed = "0"` (Aux fan OFF all print for Silk/PLA rings), and Textured PEI `60–65 °C`.
+     * **Mandatory `ASSEMBLY_GUIDE.md` Note:** Explicitly instruct the user to keep **`Outer and Inner Brim` (`5–8 mm`, `0.10 mm` gap)** enabled on ring plates for PLA / Silk / Matte and to **wash the Textured PEI plate with warm water + plain dish soap** before printing PLA/Silk after PETG.
 
 ---
 

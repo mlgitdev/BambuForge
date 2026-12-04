@@ -26,6 +26,8 @@
 | **Bambu ASA** | Acrylonitrile Styrene Acrylate | `240 – 270 °C` | `80 °C / 8–12 h` | **`260 °C` / `90 °C`** | **`265 °C` / `90 °C`** | **`0.96`** | **`12.0 mm³/s`** | `60 – 90 mm/s` | Direct outdoor sun, high heat resistance (`> 95 °C`) |
 
 > **Dryer Note (Mild Moisture vs. Saturated Spools):** Frucindra's printed manual specifies `PLA: 40 °C / 4–6 h`, `PETG: 50–60 °C / 4–6 h`, `ASA: 60–65 °C / 6–8 h`, and `TPU: 55–60 °C / 4–6 h` for mild moisture in a filament dryer. For Bambu AMS/P2S drying cycles, `fdm_filament_pet` / `Bambu PETG HF` default up to `55–65 °C / 12 h`. PETG is strongly hygroscopic—always dry if you hear popping at the nozzle or see stringing/rough matte walls.
+>
+> **PLA-Family (Silk / Basic / Matte) Hollow Ring & PETG→PLA Adhesion Rule (Post-Print Verified):** Full-bottom PLA prints hold cleanly without brims, **but hollow rings, crowns, collars, and narrow rims (`<= 8 mm` contact wall)** in Silk PLA, PLA Basic, or PLA Matte MUST use **`Outer and Inner Brim` (`5–8 mm`, `0.10 mm` gap)** (or **`Inner Brim Only` `8 mm`** if `OD > 236 mm`), `20–25 mm/s` initial layer speed, `0.55 mm` initial layer line width, `0%` Aux fan all print, and `60–65 °C` Textured PEI. Always **wash Textured PEI with warm water + plain dish soap** when switching from **PETG → PLA/Silk PLA** (IPA alone leaves PETG residue that makes PLA rings lift into bowstring chords).
 
 ---
 
