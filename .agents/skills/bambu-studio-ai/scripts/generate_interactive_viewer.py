@@ -358,14 +358,15 @@ def build_interactive_viewer_html(
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x12151c);
 
-    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 1, 3000);
-    camera.position.set(130, -170, 110);
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 1, 8000);
+    camera.up.set(0, 0, 1);
+    camera.position.set(220, -280, 180);
 
     const renderer = new THREE.WebGLRenderer({{ antialias: true, alpha: false, powerPreference: "high-performance" }});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.25;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
@@ -373,25 +374,29 @@ def build_interactive_viewer_html(
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
-    controls.target.set(0, 0, 15);
+    controls.target.set(0, 0, 50);
     // Explicitly auto-rotate OFF by default:
     controls.autoRotate = false;
     controls.autoRotateSpeed = 1.2;
 
-    // Studio Lighting
-    const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+    // Studio Lighting (bright & readable even on Matte Black / Forest Green PETG)
+    const hemiLight = new THREE.HemisphereLight(0xf0f4ff, 0x3a4252, 0.90);
+    hemiLight.position.set(0, 0, 600);
+    scene.add(hemiLight);
+
+    const ambient = new THREE.AmbientLight(0xffffff, 0.55);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
-    keyLight.position.set(120, -100, 220);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
+    keyLight.position.set(350, -300, 520);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0x7fb3d5, 0.6);
-    fillLight.position.set(-150, 120, 100);
+    const fillLight = new THREE.DirectionalLight(0x9ec5e8, 0.75);
+    fillLight.position.set(-380, 260, 260);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight(0xffaa55, 0.5);
-    rimLight.position.set(0, 150, -40);
+    const rimLight = new THREE.DirectionalLight(0xffb86c, 0.55);
+    rimLight.position.set(0, 420, 140);
     scene.add(rimLight);
 
     // Build Plate Grid
@@ -427,8 +432,8 @@ def build_interactive_viewer_html(
 
       const mat = new THREE.MeshStandardMaterial({{
         color: new THREE.Color(cd.colorHex),
-        roughness: 0.32,
-        metalness: 0.12,
+        roughness: 0.36,
+        metalness: 0.10,
         transparent: cd.opacity < 1.0,
         opacity: cd.opacity,
         side: THREE.DoubleSide
@@ -437,6 +442,7 @@ def build_interactive_viewer_html(
       const mesh = new THREE.Mesh(geo, mat);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
+      mesh.visible = (cd.visible !== false);
 
       mesh.userData = {{
         basePos: mesh.position.clone(),
@@ -447,6 +453,36 @@ def build_interactive_viewer_html(
       scene.add(mesh);
       meshes[i] = mesh;
     }});
+
+    function computeVisibleBounds() {{
+      const box = new THREE.Box3();
+      let count = 0;
+      meshes.forEach(m => {{
+        if (m && m.visible) {{
+          box.expandByObject(m);
+          count++;
+        }}
+      }});
+      if (count === 0) {{
+        meshes.forEach(m => {{
+          if (m) {{
+            box.expandByObject(m);
+            count++;
+          }}
+        }});
+      }}
+      if (count === 0 || box.isEmpty()) {{
+        box.set(new THREE.Vector3(-bedX / 2, -bedY / 2, 0), new THREE.Vector3(bedX / 2, bedY / 2, {bed_size[2]}));
+      }}
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const radius = Math.max(size.length() * 0.5, 60.0);
+      const vFov = THREE.MathUtils.degToRad(camera.fov);
+      const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
+      const minFov = Math.min(vFov, hFov);
+      const dist = (radius / Math.sin(minFov / 2)) * 1.15;
+      return {{ center, size, radius, dist }};
+    }}
 
     // Explode Slider Handler
     const slider = document.getElementById('explode-slider');
@@ -467,24 +503,32 @@ def build_interactive_viewer_html(
       if (meshes[idx]) meshes[idx].visible = visible;
     }};
 
-    window.setCamera = (preset) => {{
-      const t = controls.target;
+    window.setCamera = (preset = 'iso') => {{
+      const {{ center, dist }} = computeVisibleBounds();
+      camera.far = Math.max(8000, dist * 12);
+      camera.near = Math.max(0.5, dist * 0.002);
+      camera.updateProjectionMatrix();
+      controls.maxDistance = dist * 6;
+      controls.target.copy(center);
+
       if (preset === 'iso') {{
-        camera.position.set(130, -170, 110);
+        camera.position.set(center.x + dist * 0.58, center.y - dist * 0.72, center.z + dist * 0.38);
       }} else if (preset === 'top') {{
-        camera.position.set(0, 0, 220);
+        camera.position.set(center.x, center.y - 0.01 * dist, center.z + dist * 1.05);
       }} else if (preset === 'bottom') {{
-        camera.position.set(0, 0, -220);
+        camera.position.set(center.x, center.y - 0.01 * dist, center.z - dist * 1.05);
       }} else if (preset === 'front') {{
-        camera.position.set(0, -220, 25);
+        camera.position.set(center.x, center.y - dist * 1.05, center.z + dist * 0.06);
       }} else if (preset === 'rear') {{
-        camera.position.set(0, 220, 25);
+        camera.position.set(center.x, center.y + dist * 1.05, center.z + dist * 0.06);
       }} else if (preset === 'side') {{
-        camera.position.set(220, 0, 25);
+        camera.position.set(center.x + dist * 1.05, center.y, center.z + dist * 0.06);
       }}
-      camera.lookAt(t);
+      camera.lookAt(center);
       controls.update();
     }};
+
+    window.fitCamera = () => window.setCamera('iso');
 
     let isSpinning = false;
     window.toggleSpin = () => {{
@@ -508,11 +552,12 @@ def build_interactive_viewer_html(
     window.resetView = () => {{
       slider.value = 0;
       slider.dispatchEvent(new Event('input'));
-      setCamera('iso');
-      controls.target.set(0, 0, 15);
-      controls.update();
+      window.setCamera('iso');
       if (isSpinning) toggleSpin();
     }};
+
+    // Auto-frame the assembly cleanly on initial load!
+    window.setCamera('iso');
 
     // Animation Loop
     function animate() {{
@@ -528,6 +573,7 @@ def build_interactive_viewer_html(
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     }});
+    /* CUSTOM_VIEWER_SCRIPTS */
   </script>
 </body>
 </html>"""
