@@ -36,3 +36,9 @@ jobs:
           echo "Compiling all Python files in the repository..."
           python -m compileall -q .
           echo "✓ All Python files passed syntax compilation without errors."
+
+      - name: Run Unit Tests
+        shell: bash
+        run: |
+          echo "Running repository unit tests..."
+          python -m unittest discover -s tests -p "test_*.py" -v

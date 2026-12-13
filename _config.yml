@@ -1,0 +1,34 @@
+title: BambuForge
+description: Autonomous Prompt-to-Print B-Rep CAD, Multi-Color AMS & Structural 3MF Engine for Bambu Lab & FDM 3D Printers.
+baseurl: /BambuForge
+url: https://mlgitdev.github.io
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+
+exclude:
+  - .agents
+  - .github
+  - .venv
+  - .worktrees
+  - build
+  - dist
+  - imports
+  - models
+  - scripts
+  - tests
+  - AGENTS.md
+  - CONTRIBUTING.md
+  - VERSION
+  - build.ps1
+  - requirements.txt
+  - examples/04-self-watering-sip-wicking-planter/exports
+  - examples/04-self-watering-sip-wicking-planter/self_watering_sip_planter.py

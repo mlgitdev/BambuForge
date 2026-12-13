@@ -1,11 +1,12 @@
-<div align="center">
+<div align="center" markdown="1">
 
 # BambuForge
 
 ### Autonomous Prompt-to-Print B-Rep CAD, Multi-Color AMS & Structural `.3mf` Engine
 **Built for Bambu Lab Printers — Portable to Any FDM 3D Printer**
 
-[![Architected with Gemini 4 Argon](https://img.shields.io/badge/Architected_with-Gemini_4_Argon-10b981?style=for-the-badge&logo=google&logoColor=white)](#architecture--gemini-4-argon-attribution)
+[![Download & Onboarding Hub](https://img.shields.io/badge/Download_%26_Onboarding-Hub_(Clone_%7C_ZIP_%7C_TAR.GZ)-22c993?style=for-the-badge&logo=githubpages&logoColor=white)](https://mlgitdev.github.io/BambuForge/download/)
+[![Architected with Gemini 4 Argon](https://img.shields.io/badge/Architected_with-Gemini_4_Argon-10b981?style=for-the-badge&logo=google&logoColor=white)](#license--attribution)
 [![Release](https://img.shields.io/github/v/release/mlgitdev/BambuForge?color=10b981&label=Release&logo=github&style=for-the-badge)](https://github.com/mlgitdev/BambuForge/releases)
 [![CI Status](https://img.shields.io/github/actions/workflow/status/mlgitdev/BambuForge/ci.yml?branch=main&label=CI&style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/mlgitdev/BambuForge/actions/workflows/ci.yml)
 [![Privacy & Secret Scan](https://img.shields.io/github/actions/workflow/status/mlgitdev/BambuForge/secret-scan.yml?branch=main&label=Privacy%20Audit&style=for-the-badge&color=blue)](https://github.com/mlgitdev/BambuForge/actions/workflows/secret-scan.yml)
@@ -20,6 +21,16 @@
 ![BambuForge — Autonomous Prompt-to-Print CAD & Structural 3MF Engine](./assets/bambuforge_hero_banner.png)
 
 </div>
+
+---
+
+## ⬇️ Download & Get Started (Clone + AI Onboarding)
+
+> **Official Clone & Download Hub:** **[https://mlgitdev.github.io/BambuForge/download/](https://mlgitdev.github.io/BambuForge/download/)**  
+> BambuForge is an AI-driven CAD workspace — **clone it** (`git clone https://github.com/mlgitdev/BambuForge.git`), open it in your AI coding assistant, and type an onboarding keyword (`"How do I use this repository?"`, `"Help me get started"`, or `"Help me set up BambuForge for my printer"`), **or** download a standalone `.zip` / `.tar.gz` release archive.
+
+- 🌐 **[Open the BambuForge Download & Onboarding Hub ↗](https://mlgitdev.github.io/BambuForge/download/)** *(Recommended — copy-paste clone commands, onboarding keywords & live release archive links)*
+- 📦 **[Browse All GitHub Releases & Release Notes ↗](https://github.com/mlgitdev/BambuForge/releases)**
 
 ---
 
@@ -170,7 +181,7 @@ Create a modular cherry tomato planter system optimized for my 256×256×256 mm 
 
 ### B. Visual Gallery (Generated Automatically by the Pipeline)
 
-<div align="center">
+<div align="center" markdown="1">
 
 ![Step-by-Step Visual Assembly & Sub-Soil Arch Straw Cutaway Guide](./assets/assembly_and_straw_guide.png)
 
@@ -203,7 +214,7 @@ Running `python examples/04-self-watering-sip-wicking-planter/self_watering_sip_
 
 ```bash
 # 1. Clone the repository and create a Python 3.11+ virtual environment
-git clone https://github.com/<your-org>/BambuForge.git
+git clone https://github.com/mlgitdev/BambuForge.git
 cd BambuForge
 python -m venv .venv
 

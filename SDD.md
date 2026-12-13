@@ -137,3 +137,26 @@ Audits every exported `.stl` / `.3mf` mesh against 11 quantitative criteria:
 
 1. **Root-Cause Classification:** Categorizes every user adjustment or post-print observation into `tolerance_calibration`, `support_free_geometry`, `structural_strength`, `ergonomics_aesthetics`, or `workflow_organization`.
 2. **Proposal-Driven Persistence (`/learn`):** Generates a structured diff proposal before modifying `SKILL.md` or `AGENTS.md`, ensuring only reusable, universal rules (and never one-off model-specific requests or personal chat remarks) are persisted.
+
+---
+
+## 5. GitHub Pages Documentation Portal & Clone/Download Hub
+
+BambuForge publishes its documentation directly from the repository root (`main` / `/`) to **`https://mlgitdev.github.io/BambuForge/`** using standard folder-based Jekyll conventions with **zero custom Jekyll plugins** and **zero extra GitHub Actions workflows**:
+
+### 5.1 Folder-Based Jekyll Layout Architecture
+
+| Component | Path | Purpose |
+| :--- | :--- | :--- |
+| **Site Configuration** | `_config.yml` | Sets `baseurl: /BambuForge`, `url: https://mlgitdev.github.io`, `markdown: kramdown` (`input: GFM`, `hard_wrap: false`), `layout: default` for all Markdown pages, and excludes non-site code/tooling paths (`.agents`, `.github`, `.venv`, `.worktrees`, `scripts`, `tests`, `AGENTS.md`, `CONTRIBUTING.md`, `VERSION`, `build.ps1`, `requirements.txt`) while keeping `assets/`, `profiles/` (guide visuals), and showcase `previews/` published. |
+| **Primary Layout** | `_layouts/default.html` | Dark frosted-glass GitHub Wiki–style shell with sticky topbar (`Home`, `Guides`, `SDD`, `⬇️ Download` CTA, `GitHub ↗`), main article card (`{{ content }}`), `272px` persistent right sidebar, and zero-JS `<details>` mobile navigation below `980px`. |
+| **Navigation Sidebar** | `_includes/sidebar.html` | Groups repository documentation (`README.md`, `/download/`, `SDD.md`, `FILAMENTS.md`, `SPEED_TUNING_GUIDE.md`, `TPU_P2S_VISUAL_GUIDE.md`, flagship showcase guides, and GitHub links) with automatic `page.url` active highlighting. |
+| **Wiki-Parity Footer** | `_includes/footer.html` | Consistent project attribution (`BambuForge · Maintained by @mlgitdev`) and direct quick links (`Home`, `Download Hub`, `SDD`, `Filaments`, `Speed Tuning`, `GitHub Repository`, `Releases`). |
+| **Inline Stylesheet** | `_includes/styles.html` | Self-contained CSS dark theme with desktop-intact tables (`width: 100%`), responsive table scrolling (`display: block; overflow-x: auto;`) scoped strictly to `@media (max-width: 980px)`, and responsive images (`max-width: 100%; height: auto;`). |
+| **Clone & Download Hub** | `docs/download.md` | Published at `/download/`; leads with `git clone` + Agentic AI onboarding trigger keywords (`"How do I use this repository?"`, `"Help me get started"`, `"Help me set up BambuForge for my printer"`) and pairs them with live GitHub Releases `.zip`/`.tar.gz` asset links via progressive-enhancement `fetch()` (with static fallbacks). |
+| **Layout Contract Tests** | `tests/test_pages_layout.py` | Automated `unittest` suite verifying `_config.yml` defaults/excludes, layout wiring, sidebar internal link resolution, Kramdown pipe-table validity, and `SDD.md` parity. |
+
+### 5.2 Kramdown GFM Safety & Sync Invariants
+1. **Pipe Table Validity:** Every Markdown pipe table across published guides must have a preceding blank line and ASCII `---` delimiter rows (no em/en-dashes).
+2. **Block HTML Markdown Parsing:** Wrapper blocks such as `<div align="center" markdown="1">` explicitly declare `markdown="1"` so Kramdown parses embedded headings, badges, images, and tables cleanly.
+3. **Sync Skill Awareness (`bambuforge-repo-sync`):** `sync_to_bambuforge.py` preserves all GitHub Pages layout files (`_config.yml`, `_layouts/`, `_includes/`, `docs/`, `tests/`), validates Kramdown table formatting on synced guides (`FILAMENTS.md`, `SPEED_TUNING_GUIDE.md`, `TPU_P2S_VISUAL_GUIDE.md`), warns if newly synced root guides are missing from `_includes/sidebar.html`, and runs `tests/test_pages_layout.py`.
