@@ -70,6 +70,20 @@ SYNC_ITEMS = [
     (".gitignore", ".gitignore"),
 ]
 
+# Public GitHub Pages site structure preserved in BambuForge (never clobbered by sync)
+PAGES_PRESERVED_PATHS = (
+    "_config.yml",
+    "_layouts/default.html",
+    "_includes/sidebar.html",
+    "_includes/footer.html",
+    "_includes/styles.html",
+    "docs/download.md",
+    "tests/test_pages_layout.py",
+)
+
+# Root Markdown files excluded from GitHub Pages navigation
+PAGES_EXCLUDED_ROOT_MDS = {"AGENTS.md", "CONTRIBUTING.md"}
+
 
 def sanitize_public_agents_md(text: str) -> str:
     """
@@ -171,6 +185,104 @@ def audit_file_for_pii(file_path: Path) -> List[str]:
     return violations
 
 
+def check_kramdown_tables(text: str, display_name: str) -> List[str]:
+    """Validates Kramdown GFM pipe tables and block HTML markdown attributes."""
+    issues: List[str] = []
+    lines = text.splitlines()
+    for idx, line in enumerate(lines, start=1):
+        stripped = line.strip()
+        if stripped.startswith("|") and ("\u2014" in stripped or "\u2013" in stripped) and re.fullmatch(r"[\s|:\-\u2014\u2013]+", stripped):
+            issues.append(f"{display_name}:{idx} non-ASCII table delimiter")
+        if idx > 1 and stripped.startswith("|") and stripped.endswith("|") and stripped.count("|") >= 3:
+            prev = lines[idx - 2].strip()
+            if prev and not prev.startswith("|") and not prev.startswith("<!--"):
+                if idx < len(lines) and re.fullmatch(r"[\s|:\-\u2014\u2013]+", lines[idx].strip()):
+                    issues.append(f"{display_name}:{idx} missing blank line before pipe table")
+        if re.match(r'^<div\s+align=["\']center["\']\s*>$', stripped, re.IGNORECASE):
+            issues.append(f'{display_name}:{idx} <div align="center"> missing markdown="1" for Kramdown')
+    return issues
+
+
+def validate_github_pages(source_dir: Path, target_dir: Path, dry_run: bool = False) -> Tuple[List[str], List[str]]:
+    """
+    Verifies BambuForge's root-deployed GitHub Pages site integrity:
+    1. Confirms core Jekyll layout files & docs/download.md exist when _config.yml is present.
+    2. Checks that synced root Markdown guides are linked in _includes/sidebar.html.
+    3. Audits Kramdown GFM pipe-table syntax across published Markdown guides.
+    4. Runs target_dir/tests/test_pages_layout.py in live mode.
+    """
+    errors: List[str] = []
+    warnings: List[str] = []
+
+    config_path = target_dir / "_config.yml"
+    if not config_path.is_file():
+        warnings.append("GitHub Pages _config.yml not found in target repo; skipping Pages layout checks.")
+        return errors, warnings
+
+    for rel_path in PAGES_PRESERVED_PATHS:
+        if not (target_dir / rel_path).is_file():
+            errors.append(f"Missing GitHub Pages file: {rel_path}")
+
+    # Check sidebar coverage for all synced root Markdown guides (e.g. FILAMENTS.md, SPEED_TUNING_GUIDE.md)
+    sidebar_path = target_dir / "_includes" / "sidebar.html"
+    if sidebar_path.is_file():
+        sidebar_text = sidebar_path.read_text(encoding="utf-8", errors="ignore")
+        for _, rel_dst in SYNC_ITEMS:
+            dst_p = Path(rel_dst)
+            if dst_p.parent == Path(".") and dst_p.suffix.lower() == ".md" and dst_p.name not in PAGES_EXCLUDED_ROOT_MDS:
+                expected_slug = f"/{dst_p.stem}"
+                if expected_slug not in sidebar_text:
+                    warnings.append(
+                        f"Synced public guide '{dst_p.name}' is not linked in _includes/sidebar.html "
+                        f"(expected '{{{{ '{expected_slug}' | relative_url }}}}')."
+                    )
+
+    # Audit Kramdown table validity on synced source guides (in dry-run) or target published docs (in live mode)
+    published_md_files: List[Tuple[Path, str]] = []
+    if dry_run:
+        for rel_src, rel_dst in SYNC_ITEMS:
+            src_p = source_dir / rel_src
+            if src_p.is_file() and src_p.suffix.lower() == ".md" and src_p.name not in PAGES_EXCLUDED_ROOT_MDS:
+                published_md_files.append((src_p, rel_dst))
+        for fixed_doc in ("README.md", "SDD.md", "docs/download.md"):
+            p = target_dir / fixed_doc
+            if p.is_file():
+                published_md_files.append((p, fixed_doc))
+    else:
+        for fixed_doc in ("README.md", "SDD.md", "FILAMENTS.md", "SPEED_TUNING_GUIDE.md", "TPU_P2S_VISUAL_GUIDE.md"):
+            p = target_dir / fixed_doc
+            if p.is_file():
+                published_md_files.append((p, fixed_doc))
+        docs_dir = target_dir / "docs"
+        if docs_dir.is_dir():
+            for p in sorted(docs_dir.rglob("*.md")):
+                published_md_files.append((p, str(p.relative_to(target_dir))))
+        examples_dir = target_dir / "examples"
+        if examples_dir.is_dir():
+            for p in sorted(examples_dir.rglob("*.md")):
+                published_md_files.append((p, str(p.relative_to(target_dir))))
+
+    for md_path, label in published_md_files:
+        text = md_path.read_text(encoding="utf-8", errors="ignore")
+        errors.extend(check_kramdown_tables(text, label))
+
+    # Execute Pages layout contract tests in live mode
+    pages_test = target_dir / "tests" / "test_pages_layout.py"
+    if not dry_run and pages_test.is_file():
+        res = subprocess.run(
+            [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_pages_layout.py"],
+            cwd=target_dir,
+            capture_output=True,
+            text=True,
+        )
+        if res.returncode != 0:
+            errors.append(
+                f"GitHub Pages layout contract tests failed:\n{(res.stdout + res.stderr).strip()}"
+            )
+
+    return errors, warnings
+
+
 def copy_and_sanitize(src: Path, dst: Path, dry_run: bool = False, memory_violations: List[str] = None) -> Tuple[int, int]:
     """Copies file or directory recursively from src to dst with sanitization."""
     copied_count = 0
@@ -269,6 +381,7 @@ def main():
     parser.add_argument("--commit-msg", type=str, help="Commit message to commit synchronized changes")
     parser.add_argument("--commit-source", action="store_true", help="Also stage and commit local changes in the source 3D-Automation repository")
     parser.add_argument("--create-pr", action="store_true", help="Open a GitHub Pull Request via gh")
+    parser.add_argument("--skip-pages-check", action="store_true", help="Skip GitHub Pages layout & Kramdown validation")
     args = parser.parse_args()
 
     print("==================================================")
@@ -311,10 +424,11 @@ def main():
     if args.dry_run:
         all_violations = dry_run_violations
     else:
-        for root, _, files in os.walk(args.target):
-            if ".git" in root:
-                continue
+        for root, dirs, files in os.walk(args.target):
+            dirs[:] = [d for d in dirs if d not in (".git", ".worktrees", ".venv", "__pycache__", ".pytest_cache")]
             for f in files:
+                if f == ".git":
+                    continue
                 p = Path(root) / f
                 violations = audit_file_for_pii(p)
                 if violations:
@@ -330,6 +444,20 @@ def main():
         sys.exit(1)
     else:
         print("[AUDIT PASSED] 0 personal paths, usernames, or secrets detected in BambuForge.")
+
+    # GitHub Pages Layout & Kramdown Verification
+    if not args.skip_pages_check:
+        print("\n--- Running GitHub Pages & Kramdown Verification ---")
+        pages_errors, pages_warnings = validate_github_pages(args.source, args.target, dry_run=args.dry_run)
+        for w in pages_warnings:
+            print(f"  [WARN] {w}")
+        if pages_errors:
+            print(f"[ERROR] Found {len(pages_errors)} GitHub Pages / Kramdown issue(s):")
+            for err in pages_errors:
+                print(f"  [X] {err}")
+            sys.exit(1)
+        else:
+            print("[PAGES OK] GitHub Pages layout, sidebar links & Kramdown tables verified.")
 
     # Git staging & commit
     if args.commit_msg and not args.dry_run:

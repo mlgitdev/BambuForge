@@ -1,0 +1,37 @@
+<nav class="bf-side-card">
+  <div class="bf-side-section">
+    <div class="bf-side-heading">BambuForge</div>
+    <ul class="bf-side-list">
+      <li><a class="{% if page.url == '/' or page.url == '/index.html' %}active{% endif %}" href="{{ '/' | relative_url }}">🏠 Home Overview</a></li>
+      <li><a class="bf-side-download{% if page.url contains '/download' %} active{% endif %}" href="{{ '/download/' | relative_url }}">⬇️ Download Hub</a></li>
+      <li><a class="{% if page.url contains '/SDD' %}active{% endif %}" href="{{ '/SDD' | relative_url }}">📐 Architecture Spec (SDD)</a></li>
+    </ul>
+  </div>
+
+  <div class="bf-side-section">
+    <div class="bf-side-heading">Printing &amp; Tuning Guides</div>
+    <ul class="bf-side-list">
+      <li><a class="{% if page.url contains '/FILAMENTS' %}active{% endif %}" href="{{ '/FILAMENTS' | relative_url }}">🧵 Filament &amp; Process Guide</a></li>
+      <li><a class="{% if page.url contains '/SPEED_TUNING_GUIDE' %}active{% endif %}" href="{{ '/SPEED_TUNING_GUIDE' | relative_url }}">⚡ Speed &amp; Benchy Tuning</a></li>
+      <li><a class="{% if page.url contains '/TPU_P2S_VISUAL_GUIDE' %}active{% endif %}" href="{{ '/TPU_P2S_VISUAL_GUIDE' | relative_url }}">🛞 TPU 95A Visual Guide</a></li>
+    </ul>
+  </div>
+
+  <div class="bf-side-section">
+    <div class="bf-side-heading">Showcase &amp; Examples</div>
+    <ul class="bf-side-list">
+      <li><a class="{% if page.url contains '/examples/04-self-watering-sip-wicking-planter/ASSEMBLY_GUIDE' %}active{% endif %}" href="{{ '/examples/04-self-watering-sip-wicking-planter/ASSEMBLY_GUIDE' | relative_url }}">🌱 SIP Planter Assembly Guide</a></li>
+      <li><a class="{% if page.url contains '/examples/04-self-watering-sip-wicking-planter/previews/analysis_report' %}active{% endif %}" href="{{ '/examples/04-self-watering-sip-wicking-planter/previews/analysis_report' | relative_url }}">📊 11-Point Analysis Report</a></li>
+    </ul>
+  </div>
+
+  <div class="bf-side-section">
+    <div class="bf-side-heading">Repository</div>
+    <ul class="bf-side-list">
+      <li><a href="https://github.com/mlgitdev/BambuForge" target="_blank" rel="noopener">GitHub Repository ↗</a></li>
+      <li><a href="https://github.com/mlgitdev/BambuForge/releases" target="_blank" rel="noopener">GitHub Releases ↗</a></li>
+      <li><a href="https://github.com/mlgitdev/BambuForge/issues" target="_blank" rel="noopener">Issues &amp; Roadmap ↗</a></li>
+      <li><a href="https://github.com/mlgitdev/BambuForge/wiki" target="_blank" rel="noopener">GitHub Wiki ↗</a></li>
+    </ul>
+  </div>
+</nav>
