@@ -21,7 +21,7 @@ Before writing any CAD code, ALWAYS perform these steps:
 1. **Read Learned Preferences:**
    * Check `AGENTS.md` (Section 4 & 6) and [learned-preferences.md](../self-learning-cad/references/learned-preferences.md) so you apply all previously calibrated tolerances, chamfer preferences, and design habits learned from past conversations.
 2. **Create Dedicated Model Folder:**
-   * Every requested model **must** live in `<WORKSPACE_ROOT>\models\<model-name>\` with subdirectories `exports/` and `previews/`.
+   * Every requested model **must** live in `<WORKSPACE_ROOT>\models\<model-name>\` with `exports/` (ready-to-slice **`.3mf` files ONLY**), `exports/parts/` (individual & assembled **`.step` and `.stl` files**), and `previews/`.
    * If modifying files from `<WORKSPACE_ROOT>\imports\`, treat `imports/` as **strictly read-only input**—never write generated files back into `imports/`.
 3. **Select Print Orientation First (`Z = 0`):**
    * Decide which face sits on the build plate (`Z = 0`) to:
@@ -37,8 +37,8 @@ Read [fdm-design-principles.md](./references/fdm-design-principles.md) and impor
 
 1. **P2S Build Envelope (`256 × 256 × 256 mm`):**
    * Keep single parts `<= 250 × 250 × 250 mm`. If a design exceeds this, split it into interlocking pieces using dovetails or alignment pins.
-2. **Native `.step` + `.3mf` + `.stl` Exports:**
-   * Always export **`.step`** (for true `G2`/`G3` circular arc slicing in Bambu Studio and direct editing in FreeCAD), **`.3mf`**, and **`.stl`**.
+2. **Native `.step` + `.3mf` + `.stl` Exports (`exports/` vs `exports/parts/`):**
+   * Keep ready-to-slice **`.3mf` files ONLY** directly inside `exports/`, and place all individual and assembled **`.step`** (for true `G2`/`G3` circular arc slicing and FreeCAD editing) and **`.stl`** files inside `exports/parts/`.
 3. **Support-Free Angles (`<= 45°` Rule):**
    * Never create downward overhangs steeper than `45°` from vertical.
    * Support outward ledges using `45°` chamfered ramps or `loft()` gussets.
@@ -84,6 +84,12 @@ Read [fdm-design-principles.md](./references/fdm-design-principles.md) and impor
      * **Micro-Hardware (`Ø < 15 mm` Retaining Rings, Lay-Down Split-Barb Pins, Small Clips):** **NEVER push tiny pins/rings to the cold/oily outer `30 mm` edge of a shared plate.** Place micro-hardware in the **warm center zone (`X/Y ∈ [55, 200]`)** (or on a dedicated centered fast hardware plate), spaced `~8 mm` apart with **`brim_type = "outer_only"`**, **`brim_width = "5"`**, **`brim_object_gap = "0.12"`** (PETG) / **`"0.10"`** (PLA) so adjacent brims merge into a solid anchored mat while keeping tiny inner bores clean.
      * **First-Layer & PETG Anti-Knock Guardrails:** Use `initial_layer_speed = "20–25"`, `initial_layer_line_width = "0.55"`, `close_fan_the_first_x_layers = "4"`, **`additional_cooling_fan_speed = "0"`** (Aux fan OFF all print), Textured PEI `60–65 °C` (PLA/Silk) or `80 °C` (PETG). For **PETG micro-hardware**, also slow walls to `35–45 mm/s`, drop travel to `200–250 mm/s`, and enable **`Z hop when retracting = 0.4 mm`** so sticky PETG never knocks loose tiny rings or split pin tips.
    * **Mandatory `ASSEMBLY_GUIDE.md` Instructions:** Explicitly recommend brims for **every** plate with thin bed contact (rings, curved skirt petals, thin rims, micro-hardware), note keeping tiny pins/rings centered on the plate with `5 mm` Outer Brim + `0.4 mm` PETG Z-hop, and remind users to **wash Textured PEI with warm water + plain dish soap** when switching between **PETG and PLA/Silk PLA**.
+16. **Smooth Organic Surface Veins & Seamless Pre-Cavity Rim/Blade Extensions:**
+   * **No Z-Slice Stair-Stepping on Diagonal Reliefs:** Never sculpt diagonal botanical veins or organic ribs via coarse horizontal Z-slice bump offsets (which produce jagged horizontal stair-steps). Sweep continuous 3D tapered ridges along their own 3D surface trajectories, starting **flush inside the body (`hp ≈ 0.02 mm` at `i = 0`, `<= 10°` emergence ramp)** with a `<= 36°` beveled underside flank so zero stray supports attach to lower vein roots.
+   * **Arching/Falling Leaf Blades (Planar Normal-Frame Loft):** When an organic rim or leaf blade arches outward and droops past horizontal (`dz < 0`), sweep planar cross-sections along a cubic Bézier spine's local normal frame (`Plane(s)` spanned by horizontal tangent + spine-perpendicular vector). Always **fuse the blade to the outer solid *before* subtracting the inner cavity** and terminate any inner-rim slope strictly *inside* the outer side-wall corners (`r_corner_min - 8 mm`) so zero internal ledges or hanging corner gaps form at the junction.
+17. **Real Base-Edge Pivot Tipping & 6-DOF Retention Audits (`audit_6dof_slip_retention` + `gemcad_check_step`):**
+   * When verifying tall-object stability in trays/cradles, always measure maximum free tilt by pivoting around the object's **outer flat base edge** (`by ± half_flat_base, z_seat + 0.03`), never the bottom center (which falsely collides with floor rails at `~0.02°`).
+   * Pair `audit_6dof_slip_retention()` with CPU-only `gemcad_check_step` on the assembled `exports/parts/*_assembled.step` to verify `0` colliding pairs and catch micro-interferences on pin heads, retaining collars, and thin walls.
 
 ---
 

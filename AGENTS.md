@@ -44,7 +44,8 @@ Every model request is isolated in its own dedicated folder under `models/`:
 ├── AGENTS.md                          # Master rules, printer specs, model registry & learned preferences
 ├── build.ps1                          # Root task runner & worktree orchestrator
 ├── .gitignore                         # Excludes .venv/, .worktrees/, temp slicer files
-├── .venv/                             # Dedicated Python 3.11 environment (build123d, trimesh, matplotlib)
+├── .venv/                             # Dedicated Python 3.11 CAD environment (build123d, trimesh, pymeshlab, manifold3d)
+├── .venv-img3d/                       # Isolated Python 3.12 AMD ROCm 7.2.1 GPU environment (TripoSG, Hunyuan3D-2, Depth-Anything-V2)
 ├── .worktrees/                        # Isolated git worktrees for parallel agents & tasks
 ├── scripts/                           # Cross-platform automation scripts
 │   ├── worktree.ps1                   # PowerShell worktree manager (new, list, remove, merge-back, sync)
@@ -55,12 +56,14 @@ Every model request is isolated in its own dedicated folder under `models/`:
 │       ├── bambu-studio-ai/           # Local zero-subscription CAD-to-Bambu Studio pipeline & analyzer
 │       ├── self-learning-cad/         # Continuous preference capture, tolerance tuning & gap-closing skill
 │       ├── bambuforge-repo-sync/      # Automated bidirectional skill sync with public BambuForge repo
+│       ├── image-to-3d-print/         # Local ROCm multi-engine Image-to-3D (TripoSG, Hunyuan3D-2, 16-bit Relief) + Manifold3D base builder
 │       └── worktree/                  # Multi-agent task isolation & git worktree manager skill
 └── models/
     └── <model-name>/                  # Dedicated directory per requested 3D model
         ├── <model-name>.py            # Parametric build123d / FreeCAD Python source
         ├── ASSEMBLY_GUIDE.md          # Illustrated step-by-step assembly & usage instructions
-        ├── exports/                   # Ready-to-slice .step, .3mf, and .stl files for Bambu Studio
+        ├── exports/                   # Ready-to-slice .3mf project files ONLY
+        │   └── parts/                 # Individual & assembled .step and .stl part files
         ├── previews/                  # Rendered multi-angle PNG views, 3D assembly guide & viewer
         └── notes.md                   # Model dimensions, print settings, and post-print feedback
 ```

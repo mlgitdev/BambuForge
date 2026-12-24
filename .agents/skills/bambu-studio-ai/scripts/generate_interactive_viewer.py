@@ -212,29 +212,73 @@ def build_interactive_viewer_html(
       font-weight: 600;
     }}
 
-    /* Top Right Component Panel */
-    #component-panel {{
+    /* Top Right Component & Inspection Stack */
+    #right-dock {{
       position: absolute;
       top: 16px;
       right: 18px;
       z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 286px;
+      max-height: calc(100vh - 70px);
+      overflow-y: auto;
+    }}
+    #component-panel, #inspect-panel {{
       background: rgba(22, 27, 34, 0.94);
       border: 1px solid #30363d;
       border-radius: 12px;
-      padding: 14px 16px;
-      width: 270px;
+      padding: 13px 15px;
       backdrop-filter: blur(10px);
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
     }}
-    #component-panel h3 {{
-      font-size: 12px;
-      font-weight: 600;
+    #component-panel h3, #inspect-panel h3 {{
+      font-size: 11px;
+      font-weight: 700;
       color: #8b949e;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 10px;
+      letter-spacing: 0.6px;
+      margin-bottom: 9px;
       border-bottom: 1px solid #30363d;
-      padding-bottom: 6px;
+      padding-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }}
+    .clip-row {{
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-bottom: 8px;
+    }}
+    .measure-readout {{
+      background: rgba(13, 17, 23, 0.9);
+      border: 1px solid #30363d;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #c9d1d9;
+      line-height: 1.45;
+      margin-top: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }}
+    .measure-readout .hi {{ color: #58a6ff; font-weight: 700; }}
+    .measure-readout .hi-a {{ color: #ff8c38; font-weight: 700; }}
+    .measure-readout .hi-b {{ color: #39d0d8; font-weight: 700; }}
+    .measure-actions {{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 7px;
+    }}
+    button.btn-cyan.active {{
+      background: rgba(57, 208, 216, 0.22);
+      border-color: #39d0d8;
+      color: #39d0d8;
+      font-weight: 600;
     }}
     .comp-row {{
       display: flex;
@@ -332,17 +376,51 @@ def build_interactive_viewer_html(
     </div>
   </div>
 
-  <!-- Right Component Isolation Panel -->
-  <div id="component-panel">
-    <h3>Assembly Parts ({len(components)})</h3>
+  <!-- Right Component & Inspection Dock -->
+  <div id="right-dock">
+    <div id="component-panel">
+      <h3>Assembly Parts ({len(components)})</h3>
 {checkboxes_html}
+    </div>
+
+    <!-- Live Cross-Section & 3D Caliper Inspection Panel -->
+    <div id="inspect-panel">
+      <h3>
+        <span>Cross-Section &amp; 3D Caliper</span>
+        <span style="color:#58a6ff;font-size:10px;">v2</span>
+      </h3>
+      <div class="clip-row">
+        <button id="btn-clip-off" class="active" onclick="setClipAxis('off')">OFF</button>
+        <button id="btn-clip-x" onclick="setClipAxis('x')">X</button>
+        <button id="btn-clip-y" onclick="setClipAxis('y')">Y</button>
+        <button id="btn-clip-z" onclick="setClipAxis('z')">Z</button>
+        <button id="btn-clip-flip" onclick="flipClipPlane()">Flip</button>
+      </div>
+      <div class="slider-box" style="margin-bottom: 10px; padding: 8px 10px;">
+        <div class="slider-header" style="margin-bottom: 4px;">
+          <span>Section Plane</span>
+          <span id="clip-val" class="val">Disabled</span>
+        </div>
+        <input type="range" id="clip-slider" min="0" max="100" value="50" step="0.5" disabled>
+      </div>
+
+      <div class="measure-actions" style="margin-top: 0;">
+        <button id="btn-measure" class="btn-cyan" onclick="toggleMeasureMode()">Point / Caliper: OFF</button>
+        <button onclick="clearMeasurements()">Clear Pins</button>
+      </div>
+      <div id="measure-readout" class="measure-readout">Click <b>Point / Caliper</b> (or <b>Shift+Click</b>) on any surface to inspect part coordinates &amp; measure A→B distance in mm.</div>
+      <div class="measure-actions">
+        <button id="btn-copy-pick" onclick="copyPickSnippet()">Copy Pick to Chat</button>
+        <button onclick="toggleClipGuide()" id="btn-clip-guide" class="active">Slice Guide: ON</button>
+      </div>
+    </div>
   </div>
 
   <div id="footer-bar">
     <span><b>Rotate:</b> Left-Click Drag</span>
     <span><b>Pan:</b> Right-Click Drag</span>
-    <span><b>Zoom:</b> Mouse Scroll</span>
-    <span><b>Explode:</b> HUD Slider</span>
+    <span><b>Zoom:</b> Scroll</span>
+    <span><b>Point / Measure:</b> Shift+Click</span>
   </div>
 
   <script type="module">
@@ -369,6 +447,7 @@ def build_interactive_viewer_html(
     renderer.toneMappingExposure = 1.25;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.localClippingEnabled = true;
     container.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -447,11 +526,259 @@ def build_interactive_viewer_html(
       mesh.userData = {{
         basePos: mesh.position.clone(),
         offset: new THREE.Vector3(...cd.offset),
-        id: i
+        id: i,
+        name: cd.name,
+        colorName: cd.colorName
       }};
 
       scene.add(mesh);
       meshes[i] = mesh;
+    }});
+
+    // =========================================================================
+    // LIVE X/Y/Z CROSS-SECTION CLIPPING PLANE + VISUAL SLICE GUIDE
+    // =========================================================================
+    const clipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 10000);
+    let clipAxis = 'off';
+    let clipSign = -1; // -1 keeps coord <= val; +1 keeps coord >= val
+    let clipGuideVisible = true;
+    let clipBounds = {{ min: new THREE.Vector3(-128, -128, 0), max: new THREE.Vector3(128, 128, 256) }};
+
+    const clipGuideGeo = new THREE.PlaneGeometry(1, 1);
+    const clipGuideMat = new THREE.MeshBasicMaterial({{
+      color: 0xff6a00,
+      transparent: true,
+      opacity: 0.12,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    }});
+    const clipGuideMesh = new THREE.Mesh(clipGuideGeo, clipGuideMat);
+    const clipGuideBorder = new THREE.LineSegments(
+      new THREE.EdgesGeometry(clipGuideGeo),
+      new THREE.LineBasicMaterial({{ color: 0xff6a00, transparent: true, opacity: 0.75 }})
+    );
+    clipGuideMesh.add(clipGuideBorder);
+    clipGuideMesh.visible = false;
+    scene.add(clipGuideMesh);
+
+    const clipSlider = document.getElementById('clip-slider');
+    const clipValEl = document.getElementById('clip-val');
+
+    function refreshClipBounds() {{
+      const box = new THREE.Box3();
+      meshes.forEach(m => {{ if (m && m.visible) box.expandByObject(m); }});
+      if (!box.isEmpty()) {{
+        clipBounds.min.copy(box.min);
+        clipBounds.max.copy(box.max);
+      }}
+    }}
+
+    function applyClipPlane() {{
+      if (clipAxis === 'off') {{
+        meshes.forEach(m => {{ if (m && m.material) m.material.clippingPlanes = []; }});
+        clipGuideMesh.visible = false;
+        clipValEl.textContent = 'Disabled';
+        return;
+      }}
+      refreshClipBounds();
+      const t = parseFloat(clipSlider.value) / 100.0;
+      const lo = clipBounds.min[clipAxis] - 2.0;
+      const hi = clipBounds.max[clipAxis] + 2.0;
+      const coord = lo + t * (hi - lo);
+      const normal = new THREE.Vector3(
+        clipAxis === 'x' ? clipSign : 0,
+        clipAxis === 'y' ? clipSign : 0,
+        clipAxis === 'z' ? clipSign : 0
+      );
+      clipPlane.set(normal, -clipSign * coord);
+      meshes.forEach(m => {{ if (m && m.material) m.material.clippingPlanes = [clipPlane]; }});
+
+      const sz = new THREE.Vector3().subVectors(clipBounds.max, clipBounds.min);
+      const ctr = new THREE.Vector3().addVectors(clipBounds.min, clipBounds.max).multiplyScalar(0.5);
+      const pad = 26.0;
+      clipGuideMesh.rotation.set(0, 0, 0);
+      if (clipAxis === 'z') {{
+        clipGuideMesh.scale.set(sz.x + pad, sz.y + pad, 1);
+        clipGuideMesh.position.set(ctr.x, ctr.y, coord);
+      }} else if (clipAxis === 'x') {{
+        clipGuideMesh.rotation.y = Math.PI / 2;
+        clipGuideMesh.scale.set(sz.z + pad, sz.y + pad, 1);
+        clipGuideMesh.position.set(coord, ctr.y, ctr.z);
+      }} else if (clipAxis === 'y') {{
+        clipGuideMesh.rotation.x = Math.PI / 2;
+        clipGuideMesh.scale.set(sz.x + pad, sz.z + pad, 1);
+        clipGuideMesh.position.set(ctr.x, coord, ctr.z);
+      }}
+      clipGuideMesh.visible = clipGuideVisible;
+      const op = clipSign < 0 ? '≤' : '≥';
+      clipValEl.textContent = `${{clipAxis.toUpperCase()}} ${{op}} ${{coord.toFixed(1)}} mm`;
+    }}
+
+    window.setClipAxis = (axis, presetCoord = null) => {{
+      clipAxis = axis;
+      ['off', 'x', 'y', 'z'].forEach(k => {{
+        const b = document.getElementById('btn-clip-' + k);
+        if (b) b.classList.toggle('active', k === axis);
+      }});
+      clipSlider.disabled = (axis === 'off');
+      if (axis !== 'off') {{
+        refreshClipBounds();
+        if (presetCoord !== null && !Number.isNaN(presetCoord)) {{
+          const lo = clipBounds.min[axis] - 2.0;
+          const hi = clipBounds.max[axis] + 2.0;
+          const pct = Math.max(0, Math.min(100, ((presetCoord - lo) / Math.max(1e-3, hi - lo)) * 100));
+          clipSlider.value = pct.toFixed(1);
+        }}
+      }}
+      applyClipPlane();
+    }};
+
+    window.flipClipPlane = () => {{
+      clipSign = -clipSign;
+      applyClipPlane();
+    }};
+
+    window.toggleClipGuide = () => {{
+      clipGuideVisible = !clipGuideVisible;
+      const b = document.getElementById('btn-clip-guide');
+      if (b) {{
+        b.textContent = clipGuideVisible ? 'Slice Guide: ON' : 'Slice Guide: OFF';
+        b.classList.toggle('active', clipGuideVisible);
+      }}
+      applyClipPlane();
+    }};
+
+    clipSlider.addEventListener('input', () => applyClipPlane());
+
+    // =========================================================================
+    // CLICK-TO-SELECT PART & 2-POINT 3D CALIPER DISTANCE MEASUREMENT
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    const measureGroup = new THREE.Group();
+    scene.add(measureGroup);
+
+    let measureMode = false;
+    let pickPoints = []; // [{{ partName, point: Vector3 }}, ...]
+    let pointerDownXY = null;
+    const readoutEl = document.getElementById('measure-readout');
+
+    window.toggleMeasureMode = () => {{
+      measureMode = !measureMode;
+      const b = document.getElementById('btn-measure');
+      if (b) {{
+        b.textContent = measureMode ? 'Point / Caliper: ON' : 'Point / Caliper: OFF';
+        b.classList.toggle('active', measureMode);
+      }}
+      renderer.domElement.style.cursor = measureMode ? 'crosshair' : 'default';
+    }};
+
+    function rebuildMeasureVisuals() {{
+      while (measureGroup.children.length > 0) measureGroup.remove(measureGroup.children[0]);
+      const {{ radius }} = computeVisibleBounds();
+      const pinR = Math.max(1.4, Math.min(4.0, radius * 0.012));
+
+      pickPoints.forEach((pk, idx) => {{
+        const col = idx === 0 ? 0xff8c38 : 0x39d0d8;
+        const sph = new THREE.Mesh(
+          new THREE.SphereGeometry(pinR, 18, 18),
+          new THREE.MeshBasicMaterial({{ color: col, depthTest: false }})
+        );
+        sph.renderOrder = 999;
+        sph.position.copy(pk.point);
+        measureGroup.add(sph);
+      }});
+
+      if (pickPoints.length === 2) {{
+        const lineGeo = new THREE.BufferGeometry().setFromPoints([pickPoints[0].point, pickPoints[1].point]);
+        const lineMat = new THREE.LineBasicMaterial({{ color: 0x58a6ff, depthTest: false }});
+        const line = new THREE.Line(lineGeo, lineMat);
+        line.renderOrder = 998;
+        measureGroup.add(line);
+      }}
+      renderMeasureReadout();
+    }}
+
+    function formatSnippetText() {{
+      if (pickPoints.length === 0) return '';
+      const a = pickPoints[0];
+      let txt = `[3D Pick A] Part: "${{a.partName}}" at (X=${{a.point.x.toFixed(2)}}, Y=${{a.point.y.toFixed(2)}}, Z=${{a.point.z.toFixed(2)}} mm)`;
+      if (pickPoints.length === 2) {{
+        const b = pickPoints[1];
+        const d = a.point.distanceTo(b.point);
+        const dx = Math.abs(b.point.x - a.point.x);
+        const dy = Math.abs(b.point.y - a.point.y);
+        const dz = Math.abs(b.point.z - a.point.z);
+        txt += ` | [Pick B] "${{b.partName}}" at (X=${{b.point.x.toFixed(2)}}, Y=${{b.point.y.toFixed(2)}}, Z=${{b.point.z.toFixed(2)}} mm) | Dist=${{d.toFixed(2)}} mm (dX=${{dx.toFixed(2)}}, dY=${{dy.toFixed(2)}}, dZ=${{dz.toFixed(2)}})`;
+      }}
+      return txt;
+    }}
+
+    function renderMeasureReadout() {{
+      if (pickPoints.length === 0) {{
+        readoutEl.innerHTML = 'Click <b>Point / Caliper</b> (or <b>Shift+Click</b>) on any surface to inspect part coordinates &amp; measure A→B distance in mm.';
+        return;
+      }}
+      const a = pickPoints[0];
+      let html = `<span class="hi-a">A:</span> ${{a.partName}}\n   (${{a.point.x.toFixed(1)}}, ${{a.point.y.toFixed(1)}}, ${{a.point.z.toFixed(1)}}) mm`;
+      if (pickPoints.length === 2) {{
+        const b = pickPoints[1];
+        const d = a.point.distanceTo(b.point);
+        const dx = Math.abs(b.point.x - a.point.x);
+        const dy = Math.abs(b.point.y - a.point.y);
+        const dz = Math.abs(b.point.z - a.point.z);
+        html += `\n<span class="hi-b">B:</span> ${{b.partName}}\n   (${{b.point.x.toFixed(1)}}, ${{b.point.y.toFixed(1)}}, ${{b.point.z.toFixed(1)}}) mm`;
+        html += `\n<span class="hi">Dist: ${{d.toFixed(2)}} mm</span> (ΔX=${{dx.toFixed(1)}} ΔY=${{dy.toFixed(1)}} ΔZ=${{dz.toFixed(1)}})`;
+      }}
+      readoutEl.innerHTML = html;
+    }}
+
+    window.clearMeasurements = () => {{
+      pickPoints = [];
+      rebuildMeasureVisuals();
+    }};
+
+    window.copyPickSnippet = () => {{
+      const txt = formatSnippetText();
+      const btn = document.getElementById('btn-copy-pick');
+      if (!txt) {{
+        if (btn) {{ btn.textContent = 'Pick a Point First'; setTimeout(() => btn.textContent = 'Copy Pick to Chat', 1200); }}
+        return;
+      }}
+      if (navigator.clipboard && navigator.clipboard.writeText) {{
+        navigator.clipboard.writeText(txt).catch(() => {{}});
+      }}
+      if (btn) {{ btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy Pick to Chat', 1400); }}
+    }};
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {{
+      pointerDownXY = {{ x: e.clientX, y: e.clientY }};
+    }});
+
+    renderer.domElement.addEventListener('pointerup', (e) => {{
+      if (!pointerDownXY) return;
+      const moved = Math.hypot(e.clientX - pointerDownXY.x, e.clientY - pointerDownXY.y);
+      pointerDownXY = null;
+      if (moved > 4.0) return; // Ignore orbit drags
+      if (!measureMode && !e.shiftKey) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+
+      const visibleMeshes = meshes.filter(m => m && m.visible);
+      const hits = raycaster.intersectObjects(visibleMeshes, false).filter(h => {{
+        if (clipAxis === 'off') return true;
+        return clipPlane.distanceToPoint(h.point) >= -0.05;
+      }});
+      if (hits.length === 0) return;
+
+      const hit = hits[0];
+      const partName = hit.object.userData.name || 'Part';
+      if (pickPoints.length >= 2) pickPoints = [];
+      pickPoints.push({{ partName, point: hit.point.clone() }});
+      rebuildMeasureVisuals();
     }});
 
     function computeVisibleBounds() {{
@@ -552,12 +879,27 @@ def build_interactive_viewer_html(
     window.resetView = () => {{
       slider.value = 0;
       slider.dispatchEvent(new Event('input'));
+      window.setClipAxis('off');
+      window.clearMeasurements();
       window.setCamera('iso');
       if (isSpinning) toggleSpin();
     }};
 
-    // Auto-frame the assembly cleanly on initial load!
+    // Auto-frame the assembly cleanly on initial load (+ optional URL preview query: ?clip=z:240&explode=25)
     window.setCamera('iso');
+    try {{
+      const qs = new URLSearchParams(window.location.search);
+      const qExp = qs.get('explode');
+      if (qExp !== null) {{
+        slider.value = Math.max(0, Math.min(100, parseFloat(qExp) || 0));
+        slider.dispatchEvent(new Event('input'));
+      }}
+      const qClip = qs.get('clip');
+      if (qClip && /^[xyz]:-?[0-9.]+$/i.test(qClip)) {{
+        const [ax, valStr] = qClip.toLowerCase().split(':');
+        window.setClipAxis(ax, parseFloat(valStr));
+      }}
+    }} catch (_e) {{}}
 
     // Animation Loop
     function animate() {{

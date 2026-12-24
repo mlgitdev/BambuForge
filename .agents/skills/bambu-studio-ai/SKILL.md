@@ -19,7 +19,7 @@ Instead of requiring paid third-party cloud Text-to-3D API subscriptions (like M
 ## 1. Core Safety & Workflow Rules
 
 1. **Zero Paid Subscriptions:** All Text-to-3D and parametric B-Rep generation runs 100% locally using `.venv\Scripts\python.exe` (`build123d`, `bd-warehouse`, `trimesh`, `lib3mf`).
-2. **True B-Rep `.step` + `.3mf` + `.stl` Exports:** Every model exports a native `.step` solid (for arc-based slicing in Bambu Studio and direct editing in FreeCAD) alongside `.3mf` and `.stl`.
+2. **True B-Rep `.step` + `.3mf` + `.stl` Exports (Clean `exports/` vs `exports/parts/` Split):** Every model exports ready-to-slice **`.3mf` project files ONLY** into `models/<model-name>/exports/` and stores all individual & assembled **`.step` and `.stl` files** inside `models/<model-name>/exports/parts/`.
 3. **Pre-Handoff Verification Mandate:** Every generated or edited model **must** pass `scripts/analyze.py` (checking P2S `256 × 256 × 256 mm` build volume, watertight manifold geometry, bed contact area at `Z = 0`, and `<= 45°` support-free overhang budget) before handoff to Bambu Studio.
 4. **Dedicated Model Folder:** Every model lives in `<WORKSPACE_ROOT>\models\<model-name>\`.
 
@@ -28,7 +28,7 @@ Instead of requiring paid third-party cloud Text-to-3D API subscriptions (like M
 ## 2. Pipeline Scripts & CLI Commands
 
 ### A. Build, Export (`.step` / `.3mf` / `.stl`), & Shaded Preview (`scripts/render_preview.py`)
-Executes a `build123d` Python CAD script `models/<model-name>/<model-name>.py` to generate `.step`, `.3mf`, and `.stl` inside `models/<model-name>/exports/` and renders 4 shaded CAD PNG views (`iso.png`, `front.png`, `right.png`, `top.png`) into `models/<model-name>/previews/`.
+Executes a `build123d` Python CAD script `models/<model-name>/<model-name>.py` to write `.3mf` files into `models/<model-name>/exports/` and individual/assembled `.step` + `.stl` files into `models/<model-name>/exports/parts/`, then renders 4 shaded CAD PNG views (`iso.png`, `front.png`, `right.png`, `top.png`) into `models/<model-name>/previews/`.
 
 ```powershell
 & "<WORKSPACE_ROOT>\.venv\Scripts\python.exe" "<WORKSPACE_ROOT>\.agents\skills\bambu-studio-ai\scripts\render_preview.py" "<WORKSPACE_ROOT>\models\<model-name>\<model-name>.py"
@@ -72,8 +72,9 @@ Whenever packing multiple trays/modules and multi-color AMS sub-parts into a sin
    * Never manually overwrite `filament_colour` in `Metadata/project_settings.config` with a 6-element list while leaving other per-filament arrays at length 1 (causes CLI crash `0xC0000005`). Instead, pass 6 flattened filament JSON files via `--load-filaments "f1.json;f2.json;...;f6.json"`.
 4. **Mandatory CLI Round-Trip Verification:**
    * Always run a final `bambu-studio.exe --export-3mf verified.3mf stage1.3mf` pass (via Python `subprocess.run()` so execution waits for GUI-subsystem exit) to verify all plates populate (`reload_all_objects`) and to generate native OpenGL multi-color plate thumbnails (`Metadata/plate_1..N.png`).
-5. **Descriptive Object & Plate Names in `Metadata/model_settings.config`:**
+5. **Descriptive Object & Plate Names in `Metadata/model_settings.config` (Zero Illegal Filename Characters):**
    * Especially when repackaging imported `.3mf`/`.stl` parts, always overwrite generic or foreign object names (`object_1.model`, `Ursprüngliches Modell`) with clear, descriptive English names (`<metadata key="name" value="Melitta_Bean_Hopper_Box_60mm"/>`) and name every build plate (`<metadata key="plater_name" value="Tray 1 - ..."/>`). Export both a **1-Plate `.3mf`** (all parts on Plate 1) and a **Multi-Tray `.3mf`** (each part on its own plate).
+   * **Mandatory Character Hygiene (`<>:/\|?*"` Forbidden):** NEVER include any Windows/Bambu-forbidden characters (`< > : / \ | ? * "`) in `plater_name` or object `name` metadata (for example, write `9th Pot - Test` instead of `9th / Test` and `3.5-Inch` instead of `3.5"`). Bambu Studio GUI validates all plate/object names on open and throws `Invalid name, the following characters are not allowed: <>:/\|?*"` even when headless CLI slicing succeeds. Always assert `not re.search(r'[<>:/\\|?*"]', name)` before sealing any `.3mf`.
 6. **3D Exploded & Cutaway Assembly Diagrams (`computed_zorder=False`):**
    * When rendering 3D exploded/cutaway assembly guides with Matplotlib `Axes3D`, always create subplots with `computed_zorder=False` (`fig.add_subplot(..., projection="3d", computed_zorder=False)`) and set `zorder=100` on `ax.text2D(...)` callout badges so 3D `Poly3DCollection` meshes (`zorder=1..6`) never occlude text labels.
 7. **Interactive Exploded Multi-Part 3D HTML Viewer Standard (`scripts/generate_interactive_viewer.py`):**
@@ -113,6 +114,10 @@ Whenever packing multiple trays/modules and multi-color AMS sub-parts into a sin
      * **Micro-Hardware (`Ø < 15 mm` Rings, Lay-Down Split-Barb Pins, Clips):** **NEVER place tiny pins/rings in the cold/oily outer `30 mm` border of a shared plate.** Place them in the **warm center zone (`X/Y ∈ [55, 200]`)** (or on a dedicated centered hardware plate), spaced `~8 mm` apart with **`brim_type = "outer_only"`**, **`brim_width = "5"`**, **`brim_object_gap = "0.12"`** (PETG) / `"0.10"` (PLA) so brims merge into a solid anchored mat while leaving small inner bores clean.
      * **First-Layer & PETG Anti-Knock Guardrails:** Pre-configure `initial_layer_speed = "20–25"`, `initial_layer_line_width = "0.55"`, `close_fan_the_first_x_layers = "4"`, `additional_cooling_fan_speed = "0"` (Aux fan OFF all print), and Textured PEI `60–65 °C` (PLA/Silk) / `80 °C` (PETG). For **PETG micro-hardware**, also configure `35–45 mm/s` walls, `200–250 mm/s` travel, and **`Z hop = 0.4 mm`** so sticky molten PETG never knocks loose tiny rings or split pin tips. Verify live CLI `--slice` passes cleanly with `rc = 0`.
      * **Mandatory `ASSEMBLY_GUIDE.md` Note:** Explicitly advise brims for **every** thin-contact plate (rings, curved skirts/petals, thin rims, micro-hardware), note warm-center placement + `5 mm` Outer Brim + `0.4 mm` PETG Z-hop for pins/rings, and remind users to **wash Textured PEI with warm water + plain dish soap** when switching between **PETG and PLA/Silk PLA**.
+15. **Clean `exports/` (`.3mf` Only) + Per-Object `<object>` Tree-Support XML & G-Code Support-Z Audit:**
+   * **Export Separation:** Write **only `.3mf` project files** directly into `models/<model-name>/exports/`. Write all standalone and assembled **`.step` and `.stl` files** into `models/<model-name>/exports/parts/`.
+   * **Per-Object Support XML:** When `project_settings.config` defaults to `enable_support = "0"` and specific plates require tree supports (e.g., figurines or intentionally arching/falling organic overhangs), ALWAYS emit `enable_support`, `support_type` (`tree(auto)`), `support_on_build_plate_only` (`1`), and `support_threshold_angle` on **both `<object id="...">` AND `<part>`** inside `Metadata/model_settings.config`. Setting them only on `<part>` causes Bambu Studio to silently ignore supports.
+   * **G-Code Support-Interface Z-Audit:** After live `bambu-studio.exe --slice`, parse `; FEATURE: Support interface` Z-levels in the sliced `.gcode` to verify supports attach **only** to intended overhanging regions and never to lower body walls, vein roots, or interior corners.
 
 ---
 
