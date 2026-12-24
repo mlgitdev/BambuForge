@@ -1079,3 +1079,148 @@ def export_and_preview(part: Part, model_file: Path) -> dict:
         "3mf": str(threemf_path),
         "viewer_html": str(viewer_html),
     }
+
+
+# ==============================================================================
+# 6-DOF UNCONSTRAINED SLIP & CANTILEVER FLEXURE ISOLATION AUDIT SUITE
+# ==============================================================================
+
+def audit_6dof_slip_retention(
+    fixed_parts: Part | List[Part],
+    floating_part: Part,
+    required_locked_axes: Tuple[str, ...] = ("+X", "-X", "+Y", "-Y", "+Z", "-Z"),
+    local_basis: Dict[str, Tuple[float, float, float]] | None = None,
+    test_shifts_mm: Tuple[float, ...] = (1.5, 3.0, 5.0),
+    min_bite_mm3: float = 5.0,
+    max_rest_collision_mm3: float = 1e-4,
+    rot_test_deg: float | None = None,
+    label: str = "Connector",
+) -> dict:
+    """
+    Programmatic 6-DOF Unconstrained Slip & Retention Audit for floating connectors,
+    joiners, corner caps, latches, and retaining collars.
+
+    Prevents real-world slide-out failures (e.g., locking in Z while sliding freely along X/u):
+      1. Asserts 0.000000 mm^3 resting B-Rep collision between `floating_part` and `fixed_parts`.
+      2. Perturbs `floating_part` along all 6 translational directions (`+X/-X/+Y/-Y/+Z/-Z` or
+         custom `local_basis` unit vectors like `{'+u': (...), '-u': (...), ...}`).
+      3. Optionally tests rotational twist around `±Rx, ±Ry, ±Rz` (centered at part bbox center).
+      4. Raises RuntimeError if any axis listed in `required_locked_axes` shows `< min_bite_mm3`
+         positive interference (i.e. FREE_SLIP or WEAK lock).
+    """
+    if isinstance(fixed_parts, list):
+        fixed_compound = Compound(children=fixed_parts)
+    else:
+        fixed_compound = fixed_parts
+
+    def _vol(a: Part, b: Part) -> float:
+        inter = a & b
+        return float(inter.volume) if inter is not None else 0.0
+
+    rest_vol = _vol(fixed_compound, floating_part)
+    if rest_vol > max_rest_collision_mm3:
+        raise RuntimeError(
+            f"[6-DOF AUDIT FAIL] {label}: resting collision = {rest_vol:.6f} mm^3 > {max_rest_collision_mm3}"
+        )
+
+    if local_basis is None:
+        axes_map: Dict[str, Tuple[float, float, float]] = {
+            "+X": (1.0, 0.0, 0.0),
+            "-X": (-1.0, 0.0, 0.0),
+            "+Y": (0.0, 1.0, 0.0),
+            "-Y": (0.0, -1.0, 0.0),
+            "+Z": (0.0, 0.0, 1.0),
+            "-Z": (0.0, 0.0, -1.0),
+        }
+    else:
+        axes_map = {}
+        for k, vec in local_basis.items():
+            mag = math.sqrt(vec[0] ** 2 + vec[1] ** 2 + vec[2] ** 2)
+            if mag < 1e-9:
+                raise ValueError(f"Zero-length basis vector for '{k}'")
+            axes_map[k] = (vec[0] / mag, vec[1] / mag, vec[2] / mag)
+
+    axis_results: Dict[str, dict] = {}
+    failed_axes: List[str] = []
+
+    for ax_name, (ux, uy, uz) in axes_map.items():
+        max_bite = 0.0
+        for d in test_shifts_mm:
+            shifted = floating_part.moved(Location((d * ux, d * uy, d * uz)))
+            max_bite = max(max_bite, _vol(fixed_compound, shifted))
+        if max_bite >= min_bite_mm3:
+            status = "LOCKED"
+        elif max_bite > 1e-3:
+            status = "WEAK"
+        else:
+            status = "FREE_SLIP"
+        axis_results[ax_name] = {
+            "max_bite_mm3": round(max_bite, 3),
+            "status": status,
+            "required": ax_name in required_locked_axes,
+        }
+        if ax_name in required_locked_axes and max_bite < min_bite_mm3:
+            failed_axes.append(f"{ax_name}={max_bite:.3f}mm^3({status})")
+
+    rot_results: Dict[str, dict] = {}
+    if rot_test_deg is not None and rot_test_deg > 0.0:
+        bb = floating_part.bounding_box()
+        cx = 0.5 * (bb.min.X + bb.max.X)
+        cy = 0.5 * (bb.min.Y + bb.max.Y)
+        cz = 0.5 * (bb.min.Z + bb.max.Z)
+        for rname, axis_obj, ang in (
+            ("+Rx", Axis.X, +rot_test_deg),
+            ("-Rx", Axis.X, -rot_test_deg),
+            ("+Ry", Axis.Y, +rot_test_deg),
+            ("-Ry", Axis.Y, -rot_test_deg),
+            ("+Rz", Axis.Z, +rot_test_deg),
+            ("-Rz", Axis.Z, -rot_test_deg),
+        ):
+            rotated = (
+                floating_part
+                .moved(Location((-cx, -cy, -cz)))
+                .rotate(axis_obj, ang)
+                .moved(Location((cx, cy, cz)))
+            )
+            rv = _vol(fixed_compound, rotated)
+            rot_results[rname] = {
+                "bite_mm3": round(rv, 3),
+                "status": "LOCKED" if rv >= min_bite_mm3 else ("WEAK" if rv > 1e-3 else "FREE_SPIN"),
+            }
+
+    report = {
+        "label": label,
+        "rest_collision_mm3": round(rest_vol, 6),
+        "min_bite_threshold_mm3": min_bite_mm3,
+        "translational_6dof": axis_results,
+        "rotational_6dof": rot_results,
+        "pass": len(failed_axes) == 0,
+        "failed_axes": failed_axes,
+    }
+    if failed_axes:
+        raise RuntimeError(
+            f"[6-DOF AUDIT FAIL] {label}: unconstrained/weak required axes -> {', '.join(failed_axes)}"
+        )
+    return report
+
+
+def audit_cantilever_flexure_isolation(
+    part: Part,
+    root_cut_box: Part,
+    min_expected_solids: int = 2,
+    label: str = "Flexure",
+) -> int:
+    """
+    Slices a monolithic snap-latch beam strictly across its root neck via `root_cut_box`
+    and asserts the flex arm separates into an independent solid (`len(solids) >= 2`),
+    guaranteeing zero accidental fusing to adjacent sleeve walls or stop ribs.
+    """
+    sliced = part - root_cut_box
+    n_solids = len(sliced.solids())
+    if n_solids < min_expected_solids:
+        raise RuntimeError(
+            f"[FLEXURE ISOLATION FAIL] {label}: root cut yielded {n_solids} solid(s) < {min_expected_solids} "
+            "(flex arm is fused to adjacent solid geometry!)"
+        )
+    return n_solids
+

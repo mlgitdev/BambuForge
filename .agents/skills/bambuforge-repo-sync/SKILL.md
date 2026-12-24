@@ -34,7 +34,7 @@ Activate this workflow automatically whenever:
 ```
 +---------------------------------------+
 |  Internal Workspace: 3D-Automation   |
-|  - AGENTS.md                          |
+|  - AGENTS.md & models/AGENTS.md       |
 |  - FILAMENTS.md                       |
 |  - SPEED_TUNING_GUIDE.md              |
 |  - profiles/                          |
@@ -73,12 +73,13 @@ Activate this workflow automatically whenever:
 
 ### Dry-Run Verification (Sanitization & PII Audit Only)
 ```powershell
-python ".agents\skills\bambuforge-repo-sync\scripts\sync_to_bambuforge.py" --dry-run
+.\.venv\Scripts\python.exe ".agents\skills\bambuforge-repo-sync\scripts\sync_to_bambuforge.py" --dry-run
+# macOS / Linux: ./.venv/bin/python .agents/skills/bambuforge-repo-sync/scripts/sync_to_bambuforge.py --dry-run
 ```
 
 ### Full Synchronization with Patch Version Bump & Atomic Source Commit
 ```powershell
-python ".agents\skills\bambuforge-repo-sync\scripts\sync_to_bambuforge.py" --bump patch --commit-source --commit-msg "feat(skills): sync self-learning and cad improvements"
+.\.venv\Scripts\python.exe ".agents\skills\bambuforge-repo-sync\scripts\sync_to_bambuforge.py" --bump patch --commit-source --commit-msg "feat(skills): sync self-learning and cad improvements"
 ```
 - **Dual-Repository Commit Rule:** Without `--commit-source`, `sync_to_bambuforge.py` commits only inside `../BambuForge` and prints a warning if `3D-Automation` still has uncommitted changes. Always pass `--commit-source` (or record a dedicated atomic local `git commit` in `3D-Automation` on `main`) so both the local workspace and `BambuForge` stay cleanly committed with zero leftover agent branches.
 

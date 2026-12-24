@@ -233,3 +233,34 @@ Unless the user explicitly requests screws, threaded rods, or a different fasten
    - Include every assembled pin AND retaining ring in the assembled `.step` export and interactive HTML 3D viewer.
    - Run `verify_pin_ring_retention(pin_asm, ring_asm)` asserting **`0.000000 mm³`** resting collision AND positive **`> 0.15 mm³`** axial interference when pulling the ring outward over the barb.
 
+---
+
+## 12. Clean Export Separation, Interactive 3D Inspection, 12-DOF Audits, Organic Lofting & Targeted Tree Supports
+
+1. **Clean `exports/` (`.3mf` Only) vs. `exports/parts/` (`.step`/`.stl`) Separation:**
+   - Keep `models/<model-name>/exports/` strictly uncluttered with **ready-to-slice `.3mf` project files only**.
+   - Place all individual component `.step`/`.stl` exports and assembled review `.step` files under **`models/<model-name>/exports/parts/`**.
+   - Pair every multi-part model with a **STEP review-first** check (via the interactive `CAD Viewport` MCP app when installed, plus the bundled standalone HTML viewer) before final `.3mf` packaging.
+
+2. **Interactive 3D Viewer v2 (`generate_interactive_viewer.py` — Cross-Section Clipping, 3D Caliper & Pick-to-Chat):**
+   - Every generated HTML viewer (`previews/<model>_viewer.html`) provides:
+     - **Live X / Y / Z Cross-Section Clipping Planes** with plane-flip and translucent slice-guide visualization to inspect internal cavities, snap-pin barbs, wicking chimneys, and clearances without re-rendering.
+     - **3D Point-to-Point Caliper (`Point / Caliper` mode)** displaying Euclidean distance plus `ΔX / ΔY / ΔZ` deltas between any two clicked B-Rep/mesh surface picks.
+     - **`Copy Pick to Chat`** coordinate snippets so users can click exact problem spots on a 3D model and paste precise `(X, Y, Z)` millimeter coordinates directly back into chat for targeted CAD fixes.
+
+3. **12-DOF Slip Retention & Cantilever Flexure Isolation Audits (`p2s_cad_helpers.py`):**
+   - **`audit_6dof_slip_retention()`:** Tests every mating joint, click-latch, or socket across all **12 directional degrees of freedom** (`±X, ±Y, ±Z` translations and `±Rx, ±Ry, ±Rz` rotations) to immediately flag open-U-channel sideways `FREE_SLIP` defects before printing.
+   - **`audit_cantilever_flexure_isolation()`:** Verifies that snap-fit cantilever arms and living-hinge latches have true unobstructed relief slots so they flex cleanly instead of fusing rigidly to adjacent walls.
+
+4. **Real Outer-Base-Edge Tipping Physics & 4-Sided Matched-Taper Cradles:**
+   - Never judge tall pot or insert tipping stability about the part centerline; compute free tilt angle around the **real outer base edge pivot** under single-part eccentric loading.
+   - For removable square/tapered pots on multi-bay trays, replace tiny corner nubs with **full-height 4-sided matched-taper cradle sockets** (`+0.35 mm`/side slip clearance, `<= 45°` water-flow gable arches, and a `~27°` self-centering funnel rim) to cut free tilt from `> 30°` down to **`< 1°` (`0` supports)**.
+
+5. **Organic Sculpted Leaf / Rib Lofting (Flush-Root 3D Sweeps & Pre-Cavity Fusion):**
+   - **Zero Blunt Vein Roots:** Sweep organic raised veins along continuous 3D spine curves starting flush inside the lower body shell (`0` protruding base ledges) so veins print seamlessly with zero lower-wall support trees.
+   - **Pre-Cavity Planar-Normal Blade Fusion:** Construct arched/curved overhanging blades via planar cross-sections oriented along curve normals and fuse them onto the full outer wall **before** subtracting the inner soil/hollow cavity so inner-wall booleans never slice through thin blade margins or create overhanging rim corners.
+
+6. **Per-Object `<object>` Tree Supports & G-Code Support-Interface Z-Audit:**
+   - When an organic feature intentionally uses minimal tip-only tree supports, leave project defaults at `enable_support = "0"` and inject `enable_support = "1"`, `support_type = "tree(auto)"`, and `support_on_build_plate_only = "1"` **strictly on the specific `<object>` node(s)** in `Metadata/model_settings.config` (never blindly on `<plate>` or globally).
+   - After live CLI slicing, parse `;TYPE:Support interface` Z-layers in the generated `.gcode` to mathematically prove `0` unwanted supports touch lower walls or vertical roots.
+

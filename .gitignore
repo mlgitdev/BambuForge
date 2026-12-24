@@ -1,5 +1,8 @@
 # Python & Virtual Environment
 .venv/
+.venv-img3d/
+.uv-cache/
+.hf-cache/
 venv/
 __pycache__/
 *.py[cod]

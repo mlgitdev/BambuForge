@@ -56,6 +56,7 @@ FORBIDDEN_PATTERNS = [
 
 SYNC_ITEMS = [
     ("AGENTS.md", "AGENTS.md"),
+    ("models/AGENTS.md", "models/AGENTS.md"),
     ("FILAMENTS.md", "FILAMENTS.md"),
     ("SPEED_TUNING_GUIDE.md", "SPEED_TUNING_GUIDE.md"),
     ("TPU_P2S_VISUAL_GUIDE.md", "TPU_P2S_VISUAL_GUIDE.md"),
@@ -147,6 +148,8 @@ SKIP_IN_PUBLIC = {
     "feedback-log.jsonl",
     "sport_media_v2_core.py",
     "sport_media_v2_pipeline.py",
+    "sport_media_v3_core.py",
+    "test_viewer_and_6dof_audit.py",
     "watering_can_hydraulics.py",
     "watering_can_sculpt_engine.py",
 }
